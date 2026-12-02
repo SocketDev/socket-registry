@@ -114,7 +114,7 @@ describe('scripts/check/override-lanes-match', () => {
     })
   })
 
-  it.each(['isFixture', 'differentName'])(
+  it.each(['isFixture', 'different<Name>'])(
     'compares both lane names with a loaded upstream export named %s',
     upstreamName => {
       const source =
@@ -131,14 +131,21 @@ describe('scripts/check/override-lanes-match', () => {
       mkdirSync(upstream, { recursive: true })
       writeFileSync(
         path.join(upstream, 'index.js'),
-        `module.exports = function ${upstreamName}(value) { return value === 1 }`,
+        upstreamName === 'isFixture'
+          ? source
+          : "module.exports = Object.defineProperty(function (value) { return value === 1 }, 'name', { value: 'different<Name>' })",
       )
       const report = collectLaneDivergences(root)
       expect(report.upstreamNamesChecked).toBe(1)
       expect(report.upstreamNamesUnavailable).toBe(0)
-      expect(report.divergences).toHaveLength(
-        upstreamName === 'isFixture' ? 0 : 1,
-      )
+      if (upstreamName === 'isFixture') {
+        expect(report.divergences).toEqual([])
+      } else {
+        expect(report.divergences).toHaveLength(1)
+        expect(report.divergences[0]?.probeLabel).toBe(
+          'exported function name (upstream "different\\u003cName\\u003e")',
+        )
+      }
     },
   )
 

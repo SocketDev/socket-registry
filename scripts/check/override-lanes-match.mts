@@ -33,6 +33,15 @@ export interface OverrideLanesCheckOptions {
   quiet?: boolean | undefined
 }
 
+// Function names come from installed packages. Quote them as diagnostic
+// data and escape delimiters that log viewers could interpret as markup.
+function quoteFunctionName(name: string): string {
+  return (JSON.stringify(name) ?? 'undefined').replace(
+    /[<>&\u2028\u2029]/gu,
+    character => `\\u${character.charCodeAt(0).toString(16).padStart(4, '0')}`,
+  )
+}
+
 interface LaneDivergence {
   cjsVerdict: string
   jsVerdict: string
@@ -183,18 +192,18 @@ export function collectLaneDivergences(repoRoot: string): LaneComparisonReport {
       upstreamNamesChecked += 1
       if (jsLane.name !== upstream.name || cjsLane.name !== upstream.name) {
         divergences.push({
-          cjsVerdict: JSON.stringify(cjsLane.name),
-          jsVerdict: JSON.stringify(jsLane.name),
+          cjsVerdict: quoteFunctionName(cjsLane.name),
+          jsVerdict: quoteFunctionName(jsLane.name),
           pkgName,
-          probeLabel: `exported function name (upstream ${JSON.stringify(upstream.name)})`,
+          probeLabel: `exported function name (upstream ${quoteFunctionName(upstream.name)})`,
         })
       }
     } else {
       upstreamNamesUnavailable += 1
       if (jsLane.name !== cjsLane.name) {
         divergences.push({
-          cjsVerdict: JSON.stringify(cjsLane.name),
-          jsVerdict: JSON.stringify(jsLane.name),
+          cjsVerdict: quoteFunctionName(cjsLane.name),
+          jsVerdict: quoteFunctionName(jsLane.name),
           pkgName,
           probeLabel: 'exported function name',
         })
