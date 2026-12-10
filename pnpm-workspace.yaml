@@ -574,10 +574,10 @@ patchedDependencies:
   # the shape `@actions/cache` resolves through, so an unpatched member dies
   # in the CI cache step at setup, before a single check runs. The patch adds
   # the default to BOTH builds; patching one leaves the other broken.
-  # It also makes the `minimatch@>=3` hoist safe: a v3 consumer
-  # (`@actions/glob@0.6.1` pulls 3.1.5) default-imports a callable, and the
-  # patched package answers that same shape.
-  # On a bump, regenerate via `pnpm patch minimatch` + `pnpm patch-commit`.
+  # The `minimatch@>=3` override also covers `@actions/glob@0.6.1`, which
+  # expects the callable default export from minimatch v3.
+  # Refresh the patch on version bumps with `pnpm patch minimatch` and
+  # `pnpm patch-commit`.
   minimatch@11.0.10: patches/minimatch@11.0.10.patch
   # Adapt the streaming callers to tar 8 until upstream releases do so.
   node-gyp@12.4.0: patches/node-gyp@12.4.0.patch
