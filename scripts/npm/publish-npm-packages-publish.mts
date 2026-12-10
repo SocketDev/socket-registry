@@ -27,10 +27,13 @@ import { pluralize } from '@socketsecurity/lib-stable/words/pluralize'
 import { password } from '@socketsecurity/lib-stable/stdio/prompts'
 
 import { readLocalNpmPackages } from './check-trusted-packages-staged.mts'
-import { readPackageJsonSync } from '@socketsecurity/lib-stable/packages/read'
+import {
+  matchesOnlyFilter,
+  parseOnlyFilter,
+} from './publish-npm-packages-needs.mts'
 
 import { LATEST } from '../constants/packages.mts'
-import { REGISTRY_PKG_PATH, ROOT_PATH } from '../constants/paths.mts'
+import { ROOT_PATH } from '../constants/paths.mts'
 import {
   formatPublishFailure,
   recordPublishFailure,
@@ -71,6 +74,7 @@ interface StagePublishOptions {
 }
 
 interface ApproveOptions {
+  only?: string | undefined
   cwd?: string | undefined
   dryRun?: boolean | undefined
   otp?: string | undefined
@@ -234,22 +238,26 @@ export async function approveStagedPackages(
     throw new TypeError('A state object is required')
   }
 
+  const filter = parseOnlyFilter(merged.only)
+  if (filter.has('@socketsecurity/registry') || filter.has('registry')) {
+    throw new Error(
+      'Approve the registry by its verified stage ID. This batch is for npm overrides.',
+    )
+  }
   const staged = await listStagedPackages()
   if (!staged.length) {
     logger.log('No packages currently staged for approval.')
     return
   }
 
-  const registryName = readPackageJsonSync(REGISTRY_PKG_PATH)?.name
   const owned = new Set((await readLocalNpmPackages()).map(pkg => pkg.name))
-  if (registryName) {
-    owned.add(registryName)
-  }
   const eligible = await getEligibleStagedPackages(
-    staged.filter(entry => owned.has(entry.name)),
+    staged.filter(
+      entry => owned.has(entry.name) && matchesOnlyFilter(filter, entry.name),
+    ),
   )
   if (!eligible.length) {
-    logger.log('All staged entries are already published; nothing to approve.')
+    logger.log('No matching override stages need approval.')
     return
   }
 

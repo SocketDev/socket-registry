@@ -3,14 +3,19 @@ name: 'publish: npm'
 on:
   workflow_dispatch:
     inputs:
-      publish:
-        description: 'Stage @socketsecurity/registry for approval. The default is a dry run.'
-        type: boolean
-        default: false
-      dist-tag:
-        description: 'npm dist-tag to stage under.'
+      mode:
+        description: Prepare, publish, or resume after confirming npm has no stage for the reserved tag.
+        type: choice
+        options: [publish, release-pr, resume]
+        default: publish
+      release-as:
+        description: Optional major, minor, or patch override for release-pr.
         type: string
-        default: 'latest'
+        default: ''
+      dry-run:
+        description: Preview preparation or verify the tarball without staging.
+        type: boolean
+        default: true
 
 permissions:
   contents: read
@@ -20,17 +25,13 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  npm-publish:
-    name: Stage the registry package
+  prepare:
+    if: inputs.mode == 'release-pr' && (inputs.dry-run || github.ref == format('refs/heads/{0}', github.event.repository.default_branch))
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
-    # npm trusted publishing matches this workflow and environment.
-    environment: publish-npm
-    permissions:
-      contents: read
-      id-token: write # Required for npm trusted publishing.
+    timeout-minutes: 30
     steps:
-      - name: Check out the workflow revision
+      - &checkout
+        name: Check out the workflow revision
         shell: bash
         env:
           CHECKOUT_TOKEN: ${{ github.token }}
@@ -45,23 +46,113 @@ jobs:
             GIT_CONFIG_VALUE_0="AUTHORIZATION: basic $auth" \
             git fetch --quiet --tags origin "$GITHUB_SHA"
           git checkout --quiet --detach FETCH_HEAD
-      - name: Restrict the latest dist-tag to the default branch
-        if: inputs.publish && inputs.dist-tag == 'latest'
+      - name: Prepare the registry manifest and changelog
         env:
-          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+          DRY_RUN: ${{ inputs.dry-run }}
+          RELEASE_AS: ${{ inputs.release-as }}
         run: |
-          if [[ "$GITHUB_REF" != "refs/heads/$DEFAULT_BRANCH" ]]; then
-            echo "::error::Dispatch from $DEFAULT_BRANCH to stage the latest dist-tag." >&2
-            exit 1
-          fi
-      - name: Stage @socketsecurity/registry
-        env:
-          DIST_TAG: ${{ inputs.dist-tag }}
-          PUBLISH: ${{ inputs.publish }}
-        run: |
-          args=(--force-publish --only @socketsecurity/registry --dist-tag "$DIST_TAG")
-          if [[ "$PUBLISH" != true ]]; then args+=(--dry-run); fi
           bash scripts/ci/with-toolchain.sh bash -e -c '
-            pnpm run build
-            pnpm run package-npm-publish "$@"
-          ' bash "${args[@]}"
+            args=()
+            if [[ -n "$RELEASE_AS" ]]; then args+=(--release-as "$RELEASE_AS"); fi
+            if [[ "$DRY_RUN" == true ]]; then
+              node scripts/bump.mts --dry-run "${args[@]}"
+            else
+              node scripts/npm/update-manifest.mts --force
+              node scripts/bump.mts --write-only "${args[@]}"
+              node scripts/npm/publish-registry.mts ready
+            fi
+          '
+      - name: Open the signed release PR
+        if: '!inputs.dry-run'
+        env:
+          CLIENT_ID: ${{ secrets.SOCKET_RELEASE_CLIENT_ID || vars.SOCKET_RELEASE_CLIENT_ID }}
+          APP_PRIVATE_KEY: ${{ secrets.SOCKET_RELEASE_APP_PRIVATE_KEY }}
+          PR_CLIENT_ID: ${{ secrets.SOCKET_PR_CLIENT_ID || vars.SOCKET_PR_CLIENT_ID }}
+          PR_PRIVATE_KEY: ${{ secrets.SOCKET_PR_APP_PRIVATE_KEY }}
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+        run: bash scripts/ci/open-release-pr.sh registry
+
+  dry-run:
+    if: (inputs.mode == 'publish' || inputs.mode == 'resume') && inputs.dry-run
+    name: Verify the registry tarball
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - *checkout
+      - name: Build and verify the registry tarball
+        env:
+          MODE: ${{ inputs.mode }}
+        run: |
+          bash scripts/ci/with-toolchain.sh bash -e -c '
+            pnpm run check
+            if [[ "$MODE" == resume ]]; then
+              test "$GITHUB_REF" = "refs/tags/v$(jq -er .version registry/package.json)"
+              node scripts/npm/publish-registry.mts pack-reserved
+            else
+              node scripts/npm/publish-registry.mts pack
+            fi
+          '
+
+  publish:
+    if: >-
+      ${{ !inputs.dry-run && ((inputs.mode == 'publish' && github.ref == format('refs/heads/{0}', github.event.repository.default_branch)) ||
+      (inputs.mode == 'resume' && github.ref_type == 'tag' && startsWith(github.ref_name, 'v'))) }}
+    name: Stage the registry package
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    environment: publish-npm
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - *checkout
+      - name: Verify the signed release source
+        env:
+          GH_TOKEN: ${{ github.token }}
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+          MODE: ${{ inputs.mode }}
+        run: |
+          set -euo pipefail
+          test "$GITHUB_RUN_ATTEMPT" = 1 || { echo "Inspect npm stages and start a fresh dispatch to retry." >&2; exit 1; }
+          test "$GITHUB_SHA" = "$(git rev-parse HEAD)"
+          test "$(gh api "repos/$GITHUB_REPOSITORY/commits/$GITHUB_SHA" --jq .commit.verification.verified)" = true
+          tip=$(gh api "repos/$GITHUB_REPOSITORY/branches/$DEFAULT_BRANCH" --jq .commit.sha)
+          if [[ "$MODE" == resume ]]; then
+            test "$GITHUB_REF_NAME" = "v$(jq -er .version registry/package.json)"
+            # The protected tag must point to a signed commit on the default branch.
+            test "$(gh api "repos/$GITHUB_REPOSITORY/compare/$GITHUB_SHA...$tip" --jq .merge_base_commit.sha)" = "$GITHUB_SHA"
+          else
+            test "$tip" = "$GITHUB_SHA"
+          fi
+      - name: Verify the prepared version and pack the registry
+        id: pack
+        run: |
+          bash scripts/ci/with-toolchain.sh bash -e -c '
+            node scripts/npm/publish-registry.mts ready
+            pnpm run check
+            node scripts/npm/publish-registry.mts pack
+          '
+      - name: Reserve the registry tag and tarball digest
+        if: inputs.mode == 'publish'
+        env:
+          INTEGRITY: ${{ steps.pack.outputs.integrity }}
+          CLIENT_ID: ${{ secrets.SOCKET_RELEASE_CLIENT_ID || vars.SOCKET_RELEASE_CLIENT_ID }}
+          APP_PRIVATE_KEY: ${{ secrets.SOCKET_RELEASE_APP_PRIVATE_KEY }}
+        run: |
+          set -euo pipefail
+          version=$(jq -er .version registry/package.json)
+          GH_TOKEN="$(node scripts/ci/mint-release-token.mjs)"
+          unset APP_PRIVATE_KEY CLIENT_ID
+          echo "::add-mask::$GH_TOKEN"
+          export GH_TOKEN
+          trap 'gh api --method DELETE /installation/token --silent || true' EXIT
+          git -c user.name="Socket Release" -c user.email="socket-bot@users.noreply.github.com" \
+            tag --annotate "v$version" "$GITHUB_SHA" --message "$INTEGRITY"
+          gh auth setup-git
+          git push origin "refs/tags/v$version"
+      - name: Stage the verified registry tarball
+        env:
+          VERIFIED_TARBALL: ${{ steps.pack.outputs.tarball }}
+          VERIFIED_INTEGRITY: ${{ steps.pack.outputs.integrity }}
+        run: |
+          bash scripts/ci/with-toolchain.sh node scripts/npm/publish-registry.mts stage "$VERIFIED_TARBALL"

@@ -1,8 +1,16 @@
 import { sign } from 'node:crypto'
 
-const { APP_PRIVATE_KEY, CLIENT_ID, GITHUB_REPOSITORY } = process.env
+const {
+  APP_PRIVATE_KEY,
+  APP_PERMISSION = 'contents',
+  CLIENT_ID,
+  GITHUB_REPOSITORY,
+} = process.env
 if (!APP_PRIVATE_KEY || !CLIENT_ID || !GITHUB_REPOSITORY) {
   throw new Error('Set the release App client ID, private key, and repository.')
+}
+if (APP_PERMISSION !== 'contents' && APP_PERMISSION !== 'pull_requests') {
+  throw new Error('Expected contents or pull_requests permission.')
 }
 const [owner, repo, extra] = GITHUB_REPOSITORY.split('/')
 if (!owner || !repo || extra !== undefined) {
@@ -51,7 +59,7 @@ const { token } = await github(
   `/app/installations/${installation.id}/access_tokens`,
   {
     repositories: [repo],
-    permissions: { contents: 'write' },
+    permissions: { [APP_PERMISSION]: 'write' },
   },
 )
 if (typeof token !== 'string' || !token || /\s/u.test(token)) {

@@ -28,7 +28,6 @@ import {
   NPM_PACKAGES_PATH,
   REGISTRY_PKG_PATH,
   ROOT_PATH,
-  SOCKET_REGISTRY_SCOPE,
 } from '../constants/paths.mts'
 import { getNpmPackageNames } from '../constants/testing.mts'
 import { isMainModule, runMain } from '../lib/cli.mts'
@@ -39,11 +38,14 @@ import {
 } from './release-npm-packages-hashes.mts'
 import {
   isPlaceholderNpmVersion,
+  matchesOnlyFilter,
+  parseOnlyFilter,
   resolveDistTag,
 } from './publish-npm-packages-needs.mts'
 import { reportReleaseState } from './release-npm-packages-report.mts'
 import { fetchPackageManifest } from '@socketsecurity/lib-stable/packages/manifest'
 import type { NpmManifest as PackageManifest } from '../util/manifest-types.mts'
+import { parseArgs } from '../util/parse-args.mts'
 
 export interface PackageDataInput {
   manifest?: PackageManifest | undefined
@@ -321,7 +323,18 @@ export function packageData(data: PackageDataInput): PkgData {
 }
 
 async function main(): Promise<number> {
-  const release = process.argv.includes('--release')
+  const { values } = parseArgs({
+    options: {
+      'overrides-only': { type: 'boolean' },
+      only: { type: 'string' },
+      release: { type: 'boolean' },
+    },
+  })
+  const overridesOnly = values['overrides-only'] === true
+  const release = values.release === true
+  const filter = parseOnlyFilter(
+    typeof values.only === 'string' ? values.only : undefined,
+  )
   const registryPkgJson = readPackageJsonSync(REGISTRY_PKG_PATH)
   if (!registryPkgJson?.name || !registryPkgJson.version) {
     throw new Error(
@@ -343,13 +356,13 @@ async function main(): Promise<number> {
     const pkgPath = path.join(NPM_PACKAGES_PATH, sockRegPkgName)
     const pkgJson = readPackageJsonSync(pkgPath)
     const pkgVersion = pkgJson?.version
-    if (!pkgVersion) {
+    if (!pkgJson?.name || !pkgVersion) {
       throw new Error(
-        `main: package.json for ${sockRegPkgName} is missing a version`,
+        `Missing name or version in packages/npm/${sockRegPkgName}/package.json.`,
       )
     }
     return packageData({
-      name: `${SOCKET_REGISTRY_SCOPE}/${sockRegPkgName}`,
+      name: pkgJson.name,
       path: pkgPath,
       printName: sockRegPkgName,
       // resolveDistTag, not getReleaseTag: getReleaseTag parses a SPEC, so a
@@ -357,18 +370,23 @@ async function main(): Promise<number> {
       // empty dist-tag, which resolves nothing.
       tag: resolveDistTag(pkgVersion),
     })
-  })
+  }).filter(pkg => matchesOnlyFilter(filter, pkg.name))
+
+  if (filter.size && !npmPackages.length) {
+    throw new Error('No npm overrides match --only.')
+  }
 
   const state = createEmptyBumpState()
 
   await withSpinner({
     message: 'Checking for package changes…',
     operation: async () => {
-      // Check registry package FIRST before processing npm packages.
-      await maybeBumpPackage(registryPkg, {
-        spinner: getCachedDefaultSpinner(),
-        state,
-      })
+      if (!overridesOnly && !filter.size) {
+        await maybeBumpPackage(registryPkg, {
+          spinner: getCachedDefaultSpinner(),
+          state,
+        })
+      }
 
       // Process npm packages in parallel 3 at a time.
       await pEach(
@@ -393,7 +411,7 @@ async function main(): Promise<number> {
 
   // Only a CHANGED package needs its manifest and package.json rewritten; a
   // placeholder package's local files are already the ones to publish.
-  if (!state.bumped.length) {
+  if (overridesOnly || filter.size || !state.bumped.length) {
     return exitCode
   }
 
@@ -424,7 +442,9 @@ const SCRIPT_META: ScriptMeta = {
   that changed, and lists the ones npm still holds at the 0.0.0 placeholder.
   It never uploads: stage via publish-npm-packages.yml afterwards.
 
-  --release   a release is expected — exit 1 when nothing can be staged`,
+  --only <names>     comma-separated override package names or directories
+  --overrides-only  prepare override versions without refreshing the registry
+  --release         exit 1 when nothing can be staged`,
   json: 'result',
 }
 

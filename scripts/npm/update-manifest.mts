@@ -164,10 +164,11 @@ export async function addNpmManifestData(
       }
       const { name } = pkgJson
 
-      const sockPkgManifest = (await fetchPackageManifest(`${name}@latest`)) as
-        | PackageManifestInfo
-        | undefined
-      if (!sockPkgManifest) {
+      // The index describes the published override, even when its workspace is ahead.
+      const sockPkgManifest = (await fetchPackageManifest(`${name}@latest`, {
+        fullMetadata: true,
+      })) as PackageJson | undefined
+      if (!sockPkgManifest?.version || sockPkgManifest.name !== name) {
         spinner?.warn(`${name}: Not found in ${NPM} registry`)
         if (name) {
           fetchFailures?.add(name)
@@ -182,11 +183,10 @@ export async function addNpmManifestData(
       }
 
       const metadata = createPackageMetadata(
-        pkgJson,
+        sockPkgManifest,
         nmPkgJson,
         nmPkgManifest,
         origPkgName,
-        sockPkgManifest,
       )
       const purlObj = PackageURL.fromString(`pkg:${eco}/${name}@${version}`)
       manifestData.push([purlObj.toString(), metadata])
@@ -262,10 +262,8 @@ export function createPackageMetadata(
   nmPkgJson: PackageJson,
   nmPkgManifest: PackageManifestInfo,
   origPkgName: string,
-  published: PackageManifestInfo,
 ) {
-  const { engines, version } = published
-  const { name, socket } = pkgJson
+  const { engines, name, socket, version } = pkgJson
   const skipTests = shouldSkipTests(origPkgName, {
     ecosystem: NPM,
     testPath: TEST_NPM_PATH,

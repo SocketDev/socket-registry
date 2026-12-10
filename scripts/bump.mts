@@ -77,7 +77,6 @@ async function main(): Promise<void> {
 
   const derivation = await deriveSubjectRelease({
     manifestVersion: pkg.version,
-    warn: msg => logger.warn(msg),
   })
   if (!derivation) {
     logger.fail(

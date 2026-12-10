@@ -1,7 +1,7 @@
 /**
  * @file The release SUBJECT tier of the scripts/bump.mts overlay: the
  *   subject constants, the publish-wiring guard, the subject-bound npm release
- *   lane, the stale-tag-aware anchor derivation, and the prepared-release
+ *   lane, the immutable tag anchor, and the prepared-release
  *   target detection. Pure and side-effect-free except for registry/git reads,
  *   so the overlay's decisions are unit-testable without a bump run.
  */
@@ -9,15 +9,7 @@
 import { readFileSync } from 'node:fs'
 import path from 'node:path'
 
-import { gt } from '@socketsecurity/lib-stable/versions/compare'
-
-import { parseChangelogCommits } from '../release/changelog/commits.mts'
-import {
-  deriveReleaseCommits as deriveAnchoredReleaseCommits,
-  lastReleaseTag,
-  readCommitStream,
-  resolveReleaseAnchor,
-} from '../release/anchor.mts'
+import { deriveReleaseCommits } from '../release/anchor.mts'
 import { REPO_ROOT } from '../lib/paths.mts'
 import {
   fetchLatestPublishedVersionChecked,
@@ -39,10 +31,7 @@ export {
 } from './bump-subject-decisions.mts'
 export type { ManifestShape } from './bump-subject-decisions.mts'
 
-import type {
-  ReleaseDerivation,
-  ReleaseLane,
-} from '../release/anchor.mts'
+import type { ReleaseDerivation, ReleaseLane } from '../release/anchor.mts'
 
 export function readManifest(relPath: string): {
   raw: string
@@ -79,60 +68,11 @@ export function subjectReleaseLane(): ReleaseLane {
 }
 
 /**
- * Subject derivation with the stale-tag law applied: when the newest
- * reachable `v*` tag names a version ABOVE registry latest — a tag for a
- * version that never shipped — anchor on REGISTRY LATEST with a loud warning
- * instead of folding the lying tag into the base the way the canonical
- * max(published, tag) base would; that base derives the NEXT version past the
- * never-published one and silently skips it. Everything else delegates to the
- * one shared derivation. The `warn` callback is injectable for tests.
+ * Anchor on the latest published version or the newest reserved tag.
  */
 export async function deriveSubjectRelease(config: {
   cwd?: string | undefined
   manifestVersion: string
-  warn: (msg: string) => void
 }): Promise<ReleaseDerivation | undefined> {
-  const {
-    cwd = REPO_ROOT,
-    manifestVersion,
-    warn,
-  } = { __proto__: null, ...config } as {
-    cwd?: string | undefined
-    manifestVersion: string
-    warn: (msg: string) => void
-  }
-  const lane = subjectReleaseLane()
-  const latestRead = await lane.fetchLatest()
-  if (!latestRead.reachable) {
-    return undefined
-  }
-  const published = latestRead.latest
-  const fromTag = await lastReleaseTag(cwd)
-  const tagVersion = fromTag?.replace(/^v/, '')
-  if (published && tagVersion && gt(tagVersion, published)) {
-    warn(
-      `Tag ${fromTag} names ${tagVersion}, which the registry NEVER ` +
-        `published — latest is ${published}. Anchoring on registry latest ` +
-        `per the anchor law; deriving from the stale tag would skip the ` +
-        `never-published version. Delete the stale tag (git tag -d ` +
-        `${fromTag} && git push origin :refs/tags/${fromTag}) or publish ` +
-        `${tagVersion} to clear this warning.`,
-    )
-    const anchor = await resolveReleaseAnchor({
-      cwd,
-      lane,
-      prevVersion: published,
-    })
-    if (!anchor) {
-      return undefined
-    }
-    return {
-      anchor,
-      base: published,
-      commits: parseChangelogCommits(await readCommitStream(anchor, cwd)),
-      fromTag,
-      publishedVersion: published,
-    }
-  }
-  return await deriveAnchoredReleaseCommits({ cwd, lane, manifestVersion })
+  return await deriveReleaseCommits({ ...config, lane: subjectReleaseLane() })
 }

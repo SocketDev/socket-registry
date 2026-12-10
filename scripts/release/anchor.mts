@@ -318,13 +318,11 @@ export async function deriveReleaseCommits(config: {
     publishedVersion,
     tagVersion: fromTag,
   })
-  // A prior release exists when the registry or the tag namespace says so;
-  // only then is `base` a released version to anchor on.
-  const prevVersion = publishedVersion || fromTag ? base : undefined
+  // A reserved tag advances the next version. Only a published release starts a new changelog range.
   const anchor = await resolveReleaseAnchor({
     cwd,
     lane,
-    prevVersion,
+    prevVersion: publishedVersion,
   })
   if (!anchor) {
     return undefined
