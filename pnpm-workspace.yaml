@@ -79,7 +79,7 @@ catalog:
   'mdast-util-to-markdown': 2.2.0
   'micromark': 4.0.3
   'micromark-extension-gfm': 3.0.0
-  'minimatch': 11.0.9
+  'minimatch': 11.0.10
   'neosanitize': 0.5.0
   'nock': 14.0.17
   'npm-high-impact': 1.13.0
@@ -203,8 +203,6 @@ resolutionMode: highest
 
 minimumReleaseAge: 10080
 minimumReleaseAgeExclude:
-  # published: 2026-11-28 | removable: 2026-12-05
-  - 'cross-spawn@7.1.0'
   # published: 2026-12-02 | removable: 2026-12-09
   - 'tar@8.0.5'
   - '@socketoverride/*'
@@ -437,7 +435,8 @@ overrides:
   '@vitiate/core@0.3.1>@swc/core': '1.15.41'
   'brace-expansion@>=4': '5.0.12'
   'chalk@>=5': '5.6.2'
-  'cross-spawn@>=7.0.0 <7.1.0': '7.1.0'
+  'cross-spawn@>=7.0.0 <7.1.2': '7.1.2'
+  'css-select@6.0.0>css-what': '8.1.0'
   'es-define-property': 'npm:@socketregistry/es-define-property@1.0.7'
   'es-set-tostringtag': 'npm:@socketregistry/es-set-tostringtag@1.0.10'
   'function-bind': 'npm:@socketregistry/function-bind@1.0.7'
@@ -456,7 +455,7 @@ overrides:
   'magic-string': '1.4.2'
   'mime-db': '1.54.0'
   'mime-types@>=3': '3.0.2'
-  'minimatch@>=3': '11.0.9'
+  'minimatch@>=3': '11.0.10'
   'minipass@>=4': '7.1.3'
   'postcss@>=8': '8.5.28'
   'postcss-selector-parser@>=7.0.0 <7.1.6': '7.2.1'
@@ -467,6 +466,7 @@ overrides:
   'smol-toml@>=1.0.0 <1.9.0': '1.9.1'
   'ssri@>=12': '13.0.1'
   'string-width@>=5': '8.3.0'
+  'svgo@4.1.0>css-what': '8.1.0'
   'tar': 'catalog:'
   'tinyexec': '1.3.1'
   'typebox': 'catalog:'
@@ -578,7 +578,7 @@ patchedDependencies:
   # (`@actions/glob@0.6.1` pulls 3.1.5) default-imports a callable, and the
   # patched package answers that same shape.
   # On a bump, regenerate via `pnpm patch minimatch` + `pnpm patch-commit`.
-  minimatch@11.0.9: patches/minimatch@11.0.9.patch
+  minimatch@11.0.10: patches/minimatch@11.0.10.patch
   # Adapt the streaming callers to tar 8 until upstream releases do so.
   node-gyp@12.4.0: patches/node-gyp@12.4.0.patch
   pacote@21.5.1: patches/pacote@21.5.1.patch
