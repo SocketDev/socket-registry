@@ -1,6 +1,6 @@
 {
   "name": "@socketregistry/is-core-module",
-  "version": "1.0.11",
+  "version": "1.0.12",
   "description": "Socket.dev optimized package override for is-core-module",
   "keywords": [
     "Socket.dev",
@@ -52,7 +52,7 @@
     "provenance": true
   },
   "engines": {
-    "node": ">=24"
+    "node": ">=18"
   },
   "socket": {
     "categories": [

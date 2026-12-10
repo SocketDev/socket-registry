@@ -1,6 +1,6 @@
 {
   "name": "@socketregistry/deep-equal",
-  "version": "1.0.22",
+  "version": "1.0.23",
   "description": "Socket.dev optimized package override for deep-equal",
   "keywords": [
     "Socket.dev",
@@ -59,7 +59,7 @@
     "provenance": true
   },
   "engines": {
-    "node": ">=24"
+    "node": ">=18"
   },
   "socket": {
     "categories": [

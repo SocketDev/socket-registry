@@ -19,5 +19,6 @@ export const maintainedNodeVersions = Object.freeze(
   }),
 )
 
-// Package default Node.js version range.
-export const PACKAGE_DEFAULT_NODE_RANGE = '>=24'
+const OVERRIDE_NODE_MAJOR = 18
+export const FLOOR_NODE_VERSION = `${OVERRIDE_NODE_MAJOR}.0.0`
+export const PACKAGE_DEFAULT_NODE_RANGE = `>=${OVERRIDE_NODE_MAJOR}`

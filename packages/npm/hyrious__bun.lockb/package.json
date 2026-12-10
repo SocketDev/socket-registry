@@ -1,6 +1,6 @@
 {
   "name": "@socketregistry/hyrious__bun.lockb",
-  "version": "1.0.19",
+  "version": "1.0.20",
   "description": "Socket.dev optimized package override for @hyrious/bun.lockb",
   "keywords": [
     "Socket.dev",
@@ -70,7 +70,7 @@
     "provenance": true
   },
   "engines": {
-    "node": ">=24"
+    "node": ">=18"
   },
   "socket": {
     "categories": [

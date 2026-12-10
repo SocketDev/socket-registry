@@ -1,6 +1,6 @@
 {
   "name": "@socketregistry/is-unicode-supported",
-  "version": "1.0.5",
+  "version": "1.0.6",
   "description": "Socket.dev optimized package override for is-unicode-supported",
   "keywords": [
     "Socket.dev",
@@ -63,7 +63,7 @@
     "provenance": true
   },
   "engines": {
-    "node": ">=24"
+    "node": ">=18"
   },
   "socket": {
     "categories": [

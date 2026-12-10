@@ -1,28 +1,40 @@
-import { describe, expect, it } from 'vitest'
+import { mkdtempSync, writeFileSync } from 'node:fs'
+import os from 'node:os'
+import path from 'node:path'
+import process from 'node:process'
 
-import { resolveNodeEntry } from '../../../scripts/npm/floor-node-smoke.mts'
+import { safeDeleteSync } from '@socketsecurity/lib-stable/fs/safe'
+import { afterEach, describe, expect, it } from 'vitest'
+import { smokePackage } from '../../../scripts/npm/floor-node-smoke.mts'
 
 describe('scripts/npm/floor-node-smoke', () => {
-  it('resolves a direct string entry', () => {
-    expect(resolveNodeEntry('./index.js')).toBe('./index.js')
+  const name = 'floor-smoke-fixture'
+  let dir: string
+
+  function fixture(exports: string | Record<string, string>) {
+    dir = mkdtempSync(path.join(os.tmpdir(), 'floor-smoke-'))
+    writeFileSync(
+      path.join(dir, 'package.json'),
+      JSON.stringify({ name, exports }),
+    )
+  }
+
+  afterEach(() => {
+    safeDeleteSync(dir, { allowedDirs: [os.tmpdir()] })
   })
 
-  it('prefers node conditions and descends through nested conditions', () => {
-    expect(
-      resolveNodeEntry({
-        import: './generic.js',
-        node: { import: './node.mjs' },
-        default: './fallback.js',
-      }),
-    ).toBe('./node.mjs')
+  it.each(['require', 'import'])('reports a broken %s entry', mode => {
+    fixture({ import: './entry.mjs', require: './entry.cjs' })
+    writeFileSync(path.join(dir, 'entry.mjs'), '')
+    writeFileSync(path.join(dir, 'entry.cjs'), '')
+    const broken = mode === 'import' ? 'entry.mjs' : 'entry.cjs'
+    writeFileSync(path.join(dir, broken), "throw new Error('broken entry')")
+    expect(smokePackage(process.execPath, dir, name)).toContain('broken entry')
   })
 
-  it('uses the next supported condition when node is absent', () => {
-    expect(resolveNodeEntry({ require: './index.cjs' })).toBe('./index.cjs')
-  })
-
-  it('returns undefined when there is no resolvable entry', () => {
-    expect(resolveNodeEntry(undefined)).toBeUndefined()
-    expect(resolveNodeEntry({ types: './index.d.ts' })).toBeUndefined()
+  it('loads a JSON-only package with both loaders', () => {
+    fixture('./entry.json')
+    writeFileSync(path.join(dir, 'entry.json'), '{}')
+    expect(smokePackage(process.execPath, dir, name)).toBeUndefined()
   })
 })

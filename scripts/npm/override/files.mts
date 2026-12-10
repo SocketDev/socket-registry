@@ -29,7 +29,6 @@ export async function writeOverrideFiles(context: {
   templatePkgPath: string
   pkgPath: string
   templateChoice: string
-  nodeRange: string | undefined
   tsRefs: TsRef[]
   licenseContents: Array<{ name: string; content: string }>
   nmPkgJson: NonNullable<Awaited<ReturnType<typeof readPackageJson>>>
@@ -38,7 +37,6 @@ export async function writeOverrideFiles(context: {
     templatePkgPath,
     pkgPath,
     templateChoice,
-    nodeRange,
     tsRefs,
     licenseContents,
     nmPkgJson,
@@ -52,15 +50,7 @@ export async function writeOverrideFiles(context: {
   // First copy the template directory contents to the package path.
   await fs.cp(templatePkgPath, pkgPath, { recursive: true })
   // Then modify the new package's package.json source and write to disk.
-  const { PACKAGE_DEFAULT_NODE_RANGE } =
-    await import('../../constants/node.mts')
-  await writeAction(
-    await getPackageJsonAction(pkgPath, {
-      engines: {
-        node: nodeRange ?? PACKAGE_DEFAULT_NODE_RANGE,
-      },
-    }),
-  )
+  await writeAction(await getPackageJsonAction(pkgPath))
   // Finally, modify other package file sources and write to disk.
   await Promise.allSettled(
     [

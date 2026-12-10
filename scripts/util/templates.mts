@@ -21,6 +21,7 @@ import fastGlob from 'fast-glob'
 // oxlint-disable-next-line socket/prefer-lib-versions-over-semver -- @socketsecurity/lib-stable has no ./external/semver export at the pinned version; semver is a devDependency (scripts/tests only, not bundled).
 import semver from 'semver'
 
+import { PACKAGE_DEFAULT_NODE_RANGE } from '../constants/node.mts'
 import { UTF8 } from '@socketsecurity/lib-stable/constants/encoding'
 import {
   NPM,
@@ -45,7 +46,6 @@ const EXT_JSON = '.json'
 const EXT_MD = '.md'
 
 // Package default constants from registry manifest.
-const PACKAGE_DEFAULT_NODE_RANGE = '>=24'
 const PACKAGE_DEFAULT_SOCKET_CATEGORIES = Object.freeze(['levelup', 'tuneup'])
 const PACKAGE_DEFAULT_VERSION = '1.0.0'
 
@@ -190,10 +190,7 @@ async function getNpmReadmeAction(
  */
 async function getPackageJsonAction(
   pkgPath: string,
-  options?: { engines?: Record<string, string> | undefined },
 ): Promise<TemplateAction> {
-  const opts = { __proto__: null, ...options }
-  const { engines } = opts
   const eco = NPM
   const sockRegPkgName = path.basename(pkgPath)
   const manifestData = getManifestData(eco, sockRegPkgName)
@@ -208,7 +205,7 @@ async function getPackageJsonAction(
       categories: Array.isArray(categories)
         ? categories
         : Array.from(PACKAGE_DEFAULT_SOCKET_CATEGORIES),
-      engines: engines ?? { node: PACKAGE_DEFAULT_NODE_RANGE },
+      engines: { node: PACKAGE_DEFAULT_NODE_RANGE },
       version: semver.parse(manifestData?.version ?? PACKAGE_DEFAULT_VERSION),
     },
   ]

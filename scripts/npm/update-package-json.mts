@@ -6,7 +6,6 @@ import { getDefaultLogger } from '@socketsecurity/lib-stable/logger/default'
 import { readPackageJson } from '@socketsecurity/lib-stable/packages/read'
 
 import { isMainModule, runMain } from '../lib/cli.mts'
-import { PACKAGE_DEFAULT_NODE_RANGE } from '../constants/node.mts'
 import { ROOT_PACKAGE_JSON_PATH } from '../constants/paths.mts'
 
 import type { EditablePackageJson } from '@socketsecurity/lib-stable/packages/types'
@@ -28,7 +27,8 @@ async function main(): Promise<void> {
   rootEditablePkgJson.update({
     engines: {
       ...rootEditablePkgJson.content.engines,
-      node: PACKAGE_DEFAULT_NODE_RANGE,
+      // The repository runs TypeScript tooling on a newer Node than its overrides.
+      node: '>=24',
     },
   })
   await rootEditablePkgJson.save()

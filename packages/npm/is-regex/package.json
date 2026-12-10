@@ -1,6 +1,6 @@
 {
   "name": "@socketregistry/is-regex",
-  "version": "1.0.10",
+  "version": "1.0.11",
   "description": "Socket.dev optimized package override for is-regex",
   "keywords": [
     "Socket.dev",
@@ -50,7 +50,7 @@
     "provenance": true
   },
   "engines": {
-    "node": ">=24"
+    "node": ">=18"
   },
   "socket": {
     "categories": [

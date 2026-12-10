@@ -1,6 +1,6 @@
 {
   "name": "@socketregistry/gopd",
-  "version": "1.0.7",
+  "version": "1.0.8",
   "description": "Socket.dev optimized package override for gopd",
   "keywords": [
     "Socket.dev",
@@ -46,7 +46,7 @@
     "provenance": true
   },
   "engines": {
-    "node": ">=24"
+    "node": ">=18"
   },
   "socket": {
     "categories": [

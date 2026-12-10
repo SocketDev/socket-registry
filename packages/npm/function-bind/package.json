@@ -1,6 +1,6 @@
 {
   "name": "@socketregistry/function-bind",
-  "version": "1.0.7",
+  "version": "1.0.8",
   "description": "Socket.dev optimized package override for function-bind",
   "keywords": [
     "Socket.dev",
@@ -42,7 +42,7 @@
     "provenance": true
   },
   "engines": {
-    "node": ">=24"
+    "node": ">=18"
   },
   "socket": {
     "categories": [
