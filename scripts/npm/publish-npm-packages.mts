@@ -52,7 +52,11 @@ const ENV = getEnv()
  */
 async function runApproveLane(): Promise<number> {
   const state: PublishState = { fails: [], failures: [] }
-  await approveStagedPackages(state, { dryRun: dryRunFlag, otp: otpFlag })
+  await approveStagedPackages(state, {
+    dryRun: dryRunFlag,
+    only: onlyFlag,
+    otp: otpFlag,
+  })
   reportPublishFailures(state)
   return publishExitCode(state)
 }
@@ -152,7 +156,7 @@ const SCRIPT_META: ScriptMeta = {
   Locally this dispatches the override workflow. Pass --only @socketsecurity/registry
   to dispatch the standalone registry workflow. In Actions it stages packages with OIDC.
 
-  --approve            promote what CI staged, under 2FA (local only)
+  --approve            approve matching npm override stages under 2FA (local only)
   --dist-tag <tag>     dist-tag for release versions (default: latest)
   --dry-run            preview the plan; stage nothing, dispatch nothing
   --only <names>       comma-separated package filter (npm name or dir name)

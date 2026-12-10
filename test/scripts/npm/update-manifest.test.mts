@@ -175,20 +175,31 @@ describe('update-manifest — dropped-package guard', () => {
 })
 
 describe('published override metadata', () => {
-  const local = { name: '@socketregistry/gopd', engines: { node: '>=24' } }
-  const published = { version: '1.0.7' }
+  const published = { name: '@socketregistry/gopd', version: '1.0.7' }
 
-  test('uses the published Node range', () => {
-    const metadata = createPackageMetadata(local, {}, {}, 'gopd', {
+  test('uses the Node range, module type and categories of the published version', () => {
+    const metadata = createPackageMetadata(
+      {
+        ...published,
+        engines: { node: '>=18' },
+        type: 'module',
+        socket: { categories: ['ponyfill'] },
+      },
+      {},
+      {},
+      'gopd',
+    )
+    expect(metadata).toMatchObject({
       ...published,
       engines: { node: '>=18' },
+      interop: ['cjs', 'esm'],
+      categories: ['ponyfill'],
     })
-    expect(metadata).toMatchObject({ ...published, engines: { node: '>=18' } })
   })
 
   test('omits engines when the published package declares none', () => {
-    expect(
-      createPackageMetadata(local, {}, {}, 'gopd', published),
-    ).not.toHaveProperty('engines')
+    expect(createPackageMetadata(published, {}, {}, 'gopd')).not.toHaveProperty(
+      'engines',
+    )
   })
 })
