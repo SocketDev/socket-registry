@@ -348,8 +348,8 @@ catalogs:
       specifier: 3.0.0
       version: 3.0.0
     minimatch:
-      specifier: 11.0.9
-      version: 11.0.9
+      specifier: 11.0.10
+      version: 11.0.10
     neosanitize:
       specifier: 0.5.0
       version: 0.5.0
@@ -452,7 +452,8 @@ overrides:
   '@vitiate/core@0.3.1>@swc/core': 1.15.41
   brace-expansion@>=4: 5.0.12
   chalk@>=5: 5.6.2
-  cross-spawn@>=7.0.0 <7.1.0: 7.1.0
+  cross-spawn@>=7.0.0 <7.1.2: 7.1.2
+  css-select@6.0.0>css-what: 8.1.0
   es-define-property: npm:@socketregistry/es-define-property@1.0.7
   es-set-tostringtag: npm:@socketregistry/es-set-tostringtag@1.0.10
   function-bind: npm:@socketregistry/function-bind@1.0.7
@@ -471,7 +472,7 @@ overrides:
   magic-string: 1.4.2
   mime-db: 1.54.0
   mime-types@>=3: 3.0.2
-  minimatch@>=3: 11.0.9
+  minimatch@>=3: 11.0.10
   minipass@>=4: 7.1.3
   postcss@>=8: 8.5.28
   postcss-selector-parser@>=7.0.0 <7.1.6: 7.2.1
@@ -482,6 +483,7 @@ overrides:
   smol-toml@>=1.0.0 <1.9.0: 1.9.1
   ssri@>=12: 13.0.1
   string-width@>=5: 8.3.0
+  svgo@4.1.0>css-what: 8.1.0
   tar: 8.0.5
   tinyexec: 1.3.1
   typebox: 1.3.37
@@ -514,7 +516,7 @@ overrides:
 patchedDependencies:
   '@polka/url@1.0.0-next.29': 60d82e95c5e67e66c41fe2987ddd4fc3f4992f12158e5c56838e7682e6ef72ea
   brace-expansion@5.0.12: c15cb4e3c78bc74448f2dd848dacc1d86afc3c91cc8e70d78ef52150b1d47b04
-  minimatch@11.0.9: 6ad8c40d7ecb5535abc2c73200e754c2ff5cf974fcd789f333595814a03fb76f
+  minimatch@11.0.10: 6ad8c40d7ecb5535abc2c73200e754c2ff5cf974fcd789f333595814a03fb76f
   node-gyp@12.4.0: b285b94fd592c36b042f32bc046c22179dc3b71c7b272e3d49e4000bed29e945
   pacote@21.5.1: b7ec9edf98816b06ddd876db403d2a935279f660d2547ef20c4e345a4d875943
   vitest@5.1.2: 67bea08cbe3fc9e32ebc12ddd116fde1cc9bf24ab43eec890c78988d8ffff971
@@ -720,7 +722,7 @@ importers:
         version: 3.0.0
       minimatch:
         specifier: 'catalog:'
-        version: 11.0.9(patch_hash=6ad8c40d7ecb5535abc2c73200e754c2ff5cf974fcd789f333595814a03fb76f)
+        version: 11.0.10(patch_hash=6ad8c40d7ecb5535abc2c73200e754c2ff5cf974fcd789f333595814a03fb76f)
       neosanitize:
         specifier: 'catalog:'
         version: 0.5.0(parse5@8.0.1)
@@ -3038,8 +3040,8 @@ packages:
   convert-source-map@2.0.0:
     resolution: {integrity: sha512-Kvp459HrV2FEJ1CAsi1Ku+MY3kasH19TFykTz2xWmMeq6bk2NU3XXvfJ+Q61m0xktWwt+1HSYf3JZsTms3aRJg==}
 
-  cross-spawn@7.1.0:
-    resolution: {integrity: sha512-/PHUIV1x/hZLpJN8KmyV2aYkT8pll4RjQ59TmhwkL/9B4HdOtlBQ2pos6iB2cfVRzpGHk3HXlRa8sdVYrPjIYw==}
+  cross-spawn@7.1.2:
+    resolution: {integrity: sha512-8BPK2r+sKWC8sDinRwLwrFMq2lXTBBwzYYEB9LiCznfMurOi4FOvQflq3XOLGG+HPdMSVpe+k/s96+AtDEOgPg==}
     engines: {node: '>= 8'}
 
   css-select@6.0.0:
@@ -3049,9 +3051,9 @@ packages:
     resolution: {integrity: sha512-X7sjQzceUhu1u7Y/ylrRZFU2FS6LRiFVp6rKLPg23y3x3c3DOKAwuXGDp+PAGjh6CSnCjYeAul8pcT8bAl+lSA==}
     engines: {node: ^10 || ^12.20.0 || ^14.13.0 || >=15.0.0}
 
-  css-what@7.0.0:
-    resolution: {integrity: sha512-wD5oz5xibMOPHzy13CyGmogB3phdvcDaB5t0W/Nr5Z2O/agcB8YwOz6e2Lsp10pNDzBoDO9nVa3RGs/2BttpHQ==}
-    engines: {node: '>= 6'}
+  css-what@8.1.0:
+    resolution: {integrity: sha512-P7VMq265N8+Qgb8o6dPpyGgq4oPa8kLaLKOadQva5Tk+JwPALXRh9TIqN3U4moxXJIUFrMFbgqg9D54FuWpGgQ==}
+    engines: {node: '>=20.19.0'}
 
   csso@5.0.5:
     resolution: {integrity: sha512-0LrrStPOdJj+SPCCrGhzryycLjwcgUSHBtxNA8aIDxf0GLsRh1cKYhB00Gd1lDOS4yGH69+SNn13+TWbVHETFQ==}
@@ -4063,8 +4065,8 @@ packages:
     resolution: {integrity: sha512-VP79XUPxV2CigYP3jWwAUFSku2aKqBH7uTAapFWCBqutsbmDo96KY5o8uh6U+/YSIn5OxJnXp73beVkpqMIGhA==}
     engines: {node: '>=18'}
 
-  minimatch@11.0.9:
-    resolution: {integrity: sha512-KCFkfyjqerNlSstjlhIGNXIKZGA/6O4V4RlhZ+Dsr621SPPw0mzlypE9D9ZOoPiVefHID+j7/XuMMlqfD/F60Q==}
+  minimatch@11.0.10:
+    resolution: {integrity: sha512-L3/cjhQ5E6lft0VCp/2mO3Ic74RnutKy3rz7iGwp/6w1hKcO262g2rbfacFyw6eBig5OdI0nu5PpuA0/WQs9Tw==}
     engines: {node: 20 || >=22}
 
   minipass-collect@2.0.1:
@@ -5457,7 +5459,7 @@ snapshots:
       hosted-git-info: 9.0.3
       json-stringify-nice: 1.1.4
       lru-cache: 11.5.3
-      minimatch: 11.0.9(patch_hash=6ad8c40d7ecb5535abc2c73200e754c2ff5cf974fcd789f333595814a03fb76f)
+      minimatch: 11.0.10(patch_hash=6ad8c40d7ecb5535abc2c73200e754c2ff5cf974fcd789f333595814a03fb76f)
       nopt: 9.0.0
       npm-install-checks: 8.0.0
       npm-package-arg: 13.0.2
@@ -5501,7 +5503,7 @@ snapshots:
       '@npmcli/name-from-folder': 4.0.0
       '@npmcli/package-json': 7.0.5
       glob: 14.0.6
-      minimatch: 11.0.9(patch_hash=6ad8c40d7ecb5535abc2c73200e754c2ff5cf974fcd789f333595814a03fb76f)
+      minimatch: 11.0.10(patch_hash=6ad8c40d7ecb5535abc2c73200e754c2ff5cf974fcd789f333595814a03fb76f)
 
   '@npmcli/metavuln-calculator@9.0.3(supports-color@7.2.0)':
     dependencies:
@@ -5898,7 +5900,7 @@ snapshots:
   '@tufjs/models@4.1.0':
     dependencies:
       '@tufjs/canonical-json': 2.0.0
-      minimatch: 11.0.9(patch_hash=6ad8c40d7ecb5535abc2c73200e754c2ff5cf974fcd789f333595814a03fb76f)
+      minimatch: 11.0.10(patch_hash=6ad8c40d7ecb5535abc2c73200e754c2ff5cf974fcd789f333595814a03fb76f)
 
   '@types/chai@5.2.3':
     dependencies:
@@ -6440,7 +6442,7 @@ snapshots:
 
   convert-source-map@2.0.0: {}
 
-  cross-spawn@7.1.0:
+  cross-spawn@7.1.2:
     dependencies:
       path-key: 3.1.1
       shebang-command: 2.0.0
@@ -6449,7 +6451,7 @@ snapshots:
   css-select@6.0.0:
     dependencies:
       boolbase: 1.0.0
-      css-what: 7.0.0
+      css-what: 8.1.0
       domhandler: 5.0.3
       domutils: 3.2.2
       nth-check: 2.1.1
@@ -6459,7 +6461,7 @@ snapshots:
       mdn-data: 2.27.1
       source-map-js: 1.2.2
 
-  css-what@7.0.0: {}
+  css-what@8.1.0: {}
 
   csso@5.0.5:
     dependencies:
@@ -6796,7 +6798,7 @@ snapshots:
 
   execa@2.1.0:
     dependencies:
-      cross-spawn: 7.1.0
+      cross-spawn: 7.1.2
       get-stream: 5.2.0
       is-stream: 2.0.1
       merge-stream: 2.0.0
@@ -6808,7 +6810,7 @@ snapshots:
 
   execa@8.0.1:
     dependencies:
-      cross-spawn: 7.1.0
+      cross-spawn: 7.1.2
       get-stream: 8.0.1
       human-signals: 5.0.0
       is-stream: 3.0.0
@@ -6871,7 +6873,7 @@ snapshots:
 
   foreground-child@3.3.1:
     dependencies:
-      cross-spawn: 7.1.0
+      cross-spawn: 7.1.2
       signal-exit: 4.1.0
 
   fs-extra@11.4.1:
@@ -6947,7 +6949,7 @@ snapshots:
 
   glob@14.0.6:
     dependencies:
-      minimatch: 11.0.9(patch_hash=6ad8c40d7ecb5535abc2c73200e754c2ff5cf974fcd789f333595814a03fb76f)
+      minimatch: 11.0.10(patch_hash=6ad8c40d7ecb5535abc2c73200e754c2ff5cf974fcd789f333595814a03fb76f)
       minipass: 7.1.3
       path-scurry: 3.0.0
 
@@ -7025,7 +7027,7 @@ snapshots:
 
   ignore-walk@8.0.0:
     dependencies:
-      minimatch: 11.0.9(patch_hash=6ad8c40d7ecb5535abc2c73200e754c2ff5cf974fcd789f333595814a03fb76f)
+      minimatch: 11.0.10(patch_hash=6ad8c40d7ecb5535abc2c73200e754c2ff5cf974fcd789f333595814a03fb76f)
 
   ignore@7.0.5: {}
 
@@ -7816,7 +7818,7 @@ snapshots:
 
   mimic-function@5.0.1: {}
 
-  minimatch@11.0.9(patch_hash=6ad8c40d7ecb5535abc2c73200e754c2ff5cf974fcd789f333595814a03fb76f):
+  minimatch@11.0.10(patch_hash=6ad8c40d7ecb5535abc2c73200e754c2ff5cf974fcd789f333595814a03fb76f):
     dependencies:
       '@isaacs/nonrecursive-glob-match': 1.1.0
       brace-expansion: 5.0.12(patch_hash=c15cb4e3c78bc74448f2dd848dacc1d86afc3c91cc8e70d78ef52150b1d47b04)
@@ -8660,7 +8662,7 @@ snapshots:
       commander: 11.1.0
       css-select: 6.0.0
       css-tree: 3.2.1
-      css-what: 7.0.0
+      css-what: 8.1.0
       csso: 5.0.5
       picocolors: 1.1.1
       sax: 1.6.1
@@ -8690,7 +8692,7 @@ snapshots:
     dependencies:
       '@istanbuljs/schema': 0.1.6
       glob: 14.0.6
-      minimatch: 11.0.9(patch_hash=6ad8c40d7ecb5535abc2c73200e754c2ff5cf974fcd789f333595814a03fb76f)
+      minimatch: 11.0.10(patch_hash=6ad8c40d7ecb5535abc2c73200e754c2ff5cf974fcd789f333595814a03fb76f)
 
   tinybench@5.0.1: {}
 
