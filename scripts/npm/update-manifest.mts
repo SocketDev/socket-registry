@@ -6,7 +6,7 @@
 import { promises as fs } from 'node:fs'
 import { createRequire } from 'node:module'
 import path from 'node:path'
-import { PackageURL } from '@socketregistry/packageurl-js-stable'
+import { PackageURL } from '@socketregistry/packageurl-js'
 import type { PackageJson } from '@socketsecurity/lib-stable/packages/types'
 import type { SpinnerInstance } from '@socketsecurity/lib-stable/spinner/types'
 import { parseArgs } from 'node:util'
@@ -37,10 +37,6 @@ import {
   TEST_NPM_PATH,
 } from '../constants/paths.mts'
 import { getPackageVersionSpec, shouldSkipTests } from '../util/packages.mts'
-import {
-  AT_LATEST,
-  getPackageDefaultNodeRange,
-} from '@socketsecurity/lib-stable/constants/packages'
 import {
   objectEntries,
   toSortedObject,
@@ -95,9 +91,8 @@ export async function addNpmManifestData(
   manifest: Record<string, ManifestEntry[]>,
   options?: AddNpmManifestDataOptions,
 ) {
-  const opts = { __proto__: null, ...options } as typeof options
-  const fetchFailures = opts?.fetchFailures
-  const spinner = opts?.spinner
+  const fetchFailures = options?.fetchFailures
+  const spinner = options?.spinner
   const eco = NPM
   const manifestData: ManifestEntry[] = []
   const registryExtJson = require(REGISTRY_EXTENSIONS_JSON_PATH)
@@ -111,7 +106,7 @@ export async function addNpmManifestData(
       const fetched = await fetchManifestPackage(
         nmPkgId,
         [data.name, data.package],
-        opts,
+        options,
       )
       if (!fetched) {
         return
@@ -151,7 +146,11 @@ export async function addNpmManifestData(
       const nmPkgSpec =
         getPackageVersionSpec(origPkgName, undefined) || 'latest'
       const nmPkgId = `${origPkgName}@${nmPkgSpec}`
-      const fetched = await fetchManifestPackage(nmPkgId, [origPkgName], opts)
+      const fetched = await fetchManifestPackage(
+        nmPkgId,
+        [origPkgName],
+        options,
+      )
       if (!fetched) {
         return
       }
@@ -187,42 +186,10 @@ export async function addNpmManifestData(
         nmPkgJson,
         nmPkgManifest,
         origPkgName,
-        version,
+        sockPkgManifest,
       )
       const purlObj = PackageURL.fromString(`pkg:${eco}/${name}@${version}`)
       manifestData.push([purlObj.toString(), metadata])
-    },
-    { concurrency: DEFAULT_CONCURRENCY },
-  )
-
-  const latestIndexes: number[] = []
-  for (let i = 0, { length } = manifestData; i < length; i += 1) {
-    const entry = manifestData[i]
-    if (Array.isArray(entry) && entry[0]?.endsWith?.(AT_LATEST)) {
-      latestIndexes.push(i)
-    }
-  }
-  await pEach(
-    latestIndexes,
-    async index => {
-      const entry = manifestData[index]
-      if (!entry) {
-        return
-      }
-      const nmPkgId = `${entry[1]['name']}${AT_LATEST}`
-      const nmPkgManifest = (await fetchPackageManifest(nmPkgId)) as
-        | PackageManifestInfo
-        | undefined
-      if (!nmPkgManifest) {
-        spinner?.warn(`${nmPkgId}: Not found in ${NPM} registry`)
-        return
-      }
-      const { version } = nmPkgManifest
-      const key = entry[0].endsWith(AT_LATEST)
-        ? entry[0].slice(0, -AT_LATEST.length)
-        : entry[0]
-      entry[0] = `${key}@${version}`
-      entry[1]['version'] = version
     },
     { concurrency: DEFAULT_CONCURRENCY },
   )
@@ -238,12 +205,11 @@ async function fetchManifestPackage(
   failureNames: string[],
   options?: AddNpmManifestDataOptions,
 ) {
-  const opts = { __proto__: null, ...options } as typeof options
   const manifest = (await fetchPackageManifest(packageId)) as
     | PackageManifestInfo
     | undefined
   if (!manifest) {
-    opts?.spinner?.warn(`${packageId}: Not found in ${NPM} registry`)
+    options?.spinner?.warn(`${packageId}: Not found in ${NPM} registry`)
     recordFetchFailures(failureNames, options)
     return undefined
   }
@@ -252,7 +218,7 @@ async function fetchManifestPackage(
     packageJson = await readPackageJson(packagePath, { normalize: true })
   })
   if (!packageJson) {
-    opts?.spinner?.warn(`${packageId}: Unable to read package.json`)
+    options?.spinner?.warn(`${packageId}: Unable to read package.json`)
     recordFetchFailures(failureNames, options)
     return undefined
   }
@@ -263,10 +229,9 @@ function recordFetchFailures(
   names: string[],
   options?: AddNpmManifestDataOptions,
 ) {
-  const opts = { __proto__: null, ...options } as typeof options
   for (let i = 0, { length } = names; i < length; i += 1) {
     const name = names[i]!
-    opts?.fetchFailures?.add(name)
+    options?.fetchFailures?.add(name)
   }
 }
 
@@ -292,14 +257,15 @@ function getPackageInterop(pkgJson: PackageJson) {
   return interop.toSorted(naturalCompare)
 }
 
-function createPackageMetadata(
+export function createPackageMetadata(
   pkgJson: PackageJson,
   nmPkgJson: PackageJson,
   nmPkgManifest: PackageManifestInfo,
   origPkgName: string,
-  version: string | undefined,
+  published: PackageManifestInfo,
 ) {
-  const { engines, name, socket } = pkgJson
+  const { engines, version } = published
+  const { name, socket } = pkgJson
   const skipTests = shouldSkipTests(origPkgName, {
     ecosystem: NPM,
     testPath: TEST_NPM_PATH,
@@ -316,8 +282,6 @@ function createPackageMetadata(
   }
   if (engines) {
     metaEntries.push(['engines', toSortedObject(filterEngines(engines))])
-  } else {
-    metaEntries.push(['engines', { node: getPackageDefaultNodeRange() }])
   }
   if (skipTests) {
     metaEntries.push(['skipTests', true])

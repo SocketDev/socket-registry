@@ -6,7 +6,7 @@
 import { promises as fs } from 'node:fs'
 import path from 'node:path'
 
-import { PackageURL } from '@socketregistry/packageurl-js-stable'
+import { PackageURL } from '@socketregistry/packageurl-js'
 
 import registryManifest from '../../registry/manifest.json' with { type: 'json' }
 import { joinAnd } from '@socketsecurity/lib-stable/arrays/join'
