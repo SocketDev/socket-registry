@@ -14,7 +14,6 @@ it('stops before package metadata changes when copying the template fails', asyn
       templatePkgPath: '/fixture/template',
       pkgPath: '/fixture/package',
       templateChoice: 'cjs',
-      nodeRange: undefined,
       tsRefs: [],
       licenseContents: [],
       nmPkgJson: { name: 'example-module', version: '1.0.0' },

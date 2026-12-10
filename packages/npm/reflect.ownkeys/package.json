@@ -1,6 +1,6 @@
 {
   "name": "@socketregistry/reflect.ownkeys",
-  "version": "1.0.10",
+  "version": "1.0.11",
   "description": "Socket.dev optimized package override for reflect.ownkeys",
   "keywords": [
     "Socket.dev",
@@ -55,7 +55,7 @@
     "provenance": true
   },
   "engines": {
-    "node": ">=24"
+    "node": ">=18"
   },
   "socket": {
     "categories": [

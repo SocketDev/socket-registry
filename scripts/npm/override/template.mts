@@ -53,13 +53,10 @@ export async function selectOverrideTemplate(
     relJsFilepaths.includes('polyfill.js') &&
     relJsFilepaths.includes('shim.js')
 
-  let nodeRange: string | undefined
   let templateChoice: string | undefined
   const tsRefs: TsRef[] = []
   if (isEsShim) {
-    const selected = await selectShimTemplate(origPkgName, tsRefs)
-    nodeRange = selected.nodeRange
-    templateChoice = selected.templateChoice
+    templateChoice = await selectShimTemplate(origPkgName, tsRefs)
   } else if (isEsm) {
     templateChoice = TEMPLATE_CJS_ESM
   } else {
@@ -98,13 +95,11 @@ export async function selectOverrideTemplate(
     }
   }
 
-  return { __proto__: null, nodeRange, templateChoice, tsRefs }
+  return { __proto__: null, templateChoice, tsRefs }
 }
 
 async function selectShimTemplate(origPkgName: string, tsRefs: TsRef[]) {
   const { maintainedNodeVersions } = await import('../../constants/node.mts')
-  const { PACKAGE_DEFAULT_NODE_RANGE } =
-    await import('../../constants/node.mts')
   const parts = origPkgName
     .split(/[-.]/)
     .filter((p: string) => p !== 'es' && p !== 'helpers')
@@ -117,21 +112,13 @@ async function selectShimTemplate(origPkgName: string, tsRefs: TsRef[]) {
       ? rawVersionAdded
       : maintainedNodeVersions.last
 
-  let nodeRange = `>=${maintainedNodeVersions.next}`
-  if (!semver.satisfies(versionAdded, nodeRange)) {
-    nodeRange = `>=${maintainedNodeVersions.current}`
-    if (!semver.satisfies(versionAdded, nodeRange)) {
-      nodeRange = PACKAGE_DEFAULT_NODE_RANGE
-    }
-  }
-  if (nodeRange !== PACKAGE_DEFAULT_NODE_RANGE) {
+  if (semver.satisfies(versionAdded, `>=${maintainedNodeVersions.current}`)) {
     tsRefs.push({ name: 'lib', value: ESNEXT })
   }
-  const templateChoice = await resolveShimTemplateChoice(
+  return await resolveShimTemplateChoice(
     parts,
     compatData?.spec_url?.toLowerCase() ?? '',
   )
-  return { __proto__: null, nodeRange, templateChoice }
 }
 
 export async function findTsReferenceChoices(term: string | undefined) {

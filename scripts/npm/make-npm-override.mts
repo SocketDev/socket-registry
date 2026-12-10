@@ -169,7 +169,7 @@ async function main(): Promise<void> {
   if (!selected) {
     return
   }
-  const { nodeRange, templateChoice, tsRefs } = selected
+  const { templateChoice, tsRefs } = selected
 
   const templatePkgPath = getTemplate(templateChoice)
   if (!templatePkgPath) {
@@ -182,7 +182,6 @@ async function main(): Promise<void> {
       templatePkgPath,
       pkgPath,
       templateChoice,
-      nodeRange,
       tsRefs,
       licenseContents,
       nmPkgJson,

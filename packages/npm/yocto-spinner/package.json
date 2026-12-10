@@ -1,6 +1,6 @@
 {
   "name": "@socketregistry/yocto-spinner",
-  "version": "1.0.25",
+  "version": "1.0.26",
   "description": "Socket.dev optimized package override for yocto-spinner",
   "keywords": [
     "Socket.dev",
@@ -63,7 +63,7 @@
     "provenance": true
   },
   "engines": {
-    "node": ">=24"
+    "node": ">=18"
   },
   "socket": {
     "categories": [

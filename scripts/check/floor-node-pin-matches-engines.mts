@@ -25,7 +25,7 @@ import { isAgent } from '@socketsecurity/lib-stable/env/agents'
 
 import { isMainModule, runMain } from '../lib/cli.mts'
 import type { ScriptMeta } from '../lib/cli.mts'
-import { FLOOR_NODE_VERSION } from '../npm/floor-node-smoke.mts'
+import { FLOOR_NODE_VERSION } from '../constants/node.mts'
 
 const logger = getDefaultLogger()
 
@@ -107,7 +107,7 @@ async function main(): Promise<number> {
         `${findings.length} override(s) out of lock-step with the floor-node pin (${FLOOR_NODE_VERSION}):`,
         ...findings.map(f => `  ${f}`),
         'Fix: move engines.node and FLOOR_NODE_VERSION together —',
-        '  scripts/npm/floor-node-smoke.mts (bump the pin + every sha256 from',
+        '  scripts/constants/node.mts (pin) and scripts/npm/floor-node-smoke.mts (hashes from',
         '  https://nodejs.org/dist/v<version>/SHASUMS256.txt), or correct the',
         '  drifted engines range.',
       ].join('\n'),

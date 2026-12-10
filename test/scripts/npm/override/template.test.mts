@@ -27,7 +27,6 @@ it('chooses interop for an ESM package without a template prompt', async () => {
   expect(
     await selectOverrideTemplate('example-module', 'module', ['index.js']),
   ).toEqual({
-    nodeRange: undefined,
     templateChoice: TEMPLATE_CJS_ESM,
     tsRefs: [],
   })

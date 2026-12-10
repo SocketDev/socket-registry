@@ -1,6 +1,6 @@
 {
   "name": "@socketregistry/which-typed-array",
-  "version": "1.0.9",
+  "version": "1.0.10",
   "description": "Socket.dev optimized package override for which-typed-array",
   "keywords": [
     "Socket.dev",
@@ -38,7 +38,7 @@
     "provenance": true
   },
   "engines": {
-    "node": ">=24"
+    "node": ">=18"
   },
   "socket": {
     "categories": [

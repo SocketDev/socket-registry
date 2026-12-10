@@ -1,13 +1,8 @@
 #!/usr/bin/env node
 /**
  * @file Prove every npm override runs on the FLOOR Node its engines declare.
- *   All packages/npm overrides ship `engines.node: >=24`, but regular CI runs
- *   a newer current-line Node — nothing executes the floor, so an override
- *   that quietly uses newer-than-floor syntax/APIs stays green here and only
- *   breaks inside a consumer pinned to the floor. This gate side-installs the
- *   EXACT floor release (pinned version + sha256, verified before extraction —
- *   a mismatched download hard-fails) and dynamic-imports every override's
- *   node entry under that binary.
+ *   Run both CommonJS and ESM consumers against each package's public entry
+ *   with the exact release named in its engines range.
  *   The floor binary is a side install: it never touches PATH — the harness
  *   keeps running on the repo's own Node and spawns the floor binary
  *   explicitly, so the two runtimes can't be confused.
@@ -19,7 +14,7 @@ import { existsSync, mkdirSync, readdirSync, readFileSync } from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
 import process from 'node:process'
-import { fileURLToPath, pathToFileURL } from 'node:url'
+import { fileURLToPath } from 'node:url'
 
 import { safeDeleteSync } from '@socketsecurity/lib-stable/fs/safe'
 import { isMainModule, runMain } from '../lib/cli.mts'
@@ -29,36 +24,37 @@ import { getDefaultLogger } from '@socketsecurity/lib-stable/logger/default'
 import { spawnSync } from '@socketsecurity/lib-stable/process/spawn/child'
 import { getEnvValue } from '@socketsecurity/lib-stable/env/rewire'
 
-const logger = getDefaultLogger()
+import { FLOOR_NODE_VERSION } from '../constants/node.mts'
 
-// The floor is the low edge of packages/npm/*'s `engines.node: >=24` range.
-// Bump BOTH the version and every sha256 together when the engines floor
-// moves — hashes come from https://nodejs.org/dist/v<version>/SHASUMS256.txt.
-// floor-node-pin-matches-engines (check --all) enforces the version half of
-// that lock-step: it fails when any override's engines floor drifts from
-// this pin.
-export const FLOOR_NODE_VERSION = '24.0.0'
+const logger = getDefaultLogger()
+// pnpm adds a loader to NODE_OPTIONS that Node 18.0.0 cannot start with.
+const floorNodeOptions = {
+  encoding: 'utf8' as const,
+  env: { ...process.env, NODE_OPTIONS: '', NODE_PATH: '' },
+}
+
+// Update these archive checksums from nodejs.org when the floor changes.
 const FLOOR_NODE_PLATFORMS: Record<string, { asset: string; sha256: string }> =
   {
     'darwin-arm64': {
       asset: `node-v${FLOOR_NODE_VERSION}-darwin-arm64.tar.gz`,
       sha256:
-        '194e2f3dd3ec8c2adcaa713ed40f44c5ca38467880e160974ceac1659be60121',
+        '35c05023a5d1ca647e2364e7383b6cf6299e8fed648b03597ca9be52ed0c4d59',
     },
     'darwin-x64': {
       asset: `node-v${FLOOR_NODE_VERSION}-darwin-x64.tar.gz`,
       sha256:
-        'f716b3ce14a7e37a6cbf97c9de10d444d7da07ef833cd8da81dd944d111e6a4a',
+        'cf94dd0dc95574775769de7ed7cea5a44a99bb813ab786fb90f764c17555b505',
     },
     'linux-x64': {
       asset: `node-v${FLOOR_NODE_VERSION}-linux-x64.tar.xz`,
       sha256:
-        '59b8af617dccd7f9f68cc8451b2aee1e86d6bd5cb92cd51dd6216a31b707efd7',
+        'ffe94f0a3804e186b53f9480f4ef3a0c9ec450d7da45526438f6d37be9f4d22e',
     },
     'win-x64': {
       asset: `node-v${FLOOR_NODE_VERSION}-win-x64.zip`,
       sha256:
-        '3d0fff80c87bb9a8d7f49f2f27832aa34a1477d137af46f5b14df5498be81304',
+        '4864dbd9ca651cd7e36c540e164c5a742517920764dd9c00bb3430a08b5b85ba',
     },
   }
 
@@ -117,41 +113,56 @@ async function ensureFloorNode(): Promise<string> {
 }
 
 /**
- * Resolve a package's node-runtime entry from its `exports` map (the
- * overrides ship no `main`). Condition preference mirrors Node's own
- * resolution for a `node` consumer; `types` never matches by construction.
+ * Load the package by name so Node applies its require and import conditions.
  */
-export function resolveNodeEntry(exp: unknown): string | undefined {
-  if (typeof exp === 'string') {
-    return exp
-  }
-  if (!exp || typeof exp !== 'object') {
-    return undefined
-  }
-  const conditions = exp as Record<string, unknown>
-  const conditionOrder = ['node', 'import', 'require', 'default']
-  for (let i = 0, { length } = conditionOrder; i < length; i += 1) {
-    const key = conditionOrder[i]!
-    if (key in conditions) {
-      const resolved = resolveNodeEntry(conditions[key])
-      if (resolved) {
-        return resolved
-      }
-    }
+export function smokePackage(
+  node: string,
+  cwd: string,
+  name: string,
+): string | undefined {
+  const run = spawnSync(
+    node,
+    [
+      '--input-type=module',
+      '--eval',
+      `import { createRequire } from 'node:module'
+       const name = process.argv[1]
+       createRequire(process.cwd() + '/consumer.cjs')(name)
+       try {
+         await import(name)
+       } catch (error) {
+         if (error.code !== 'ERR_IMPORT_ASSERTION_TYPE_MISSING' &&
+             error.code !== 'ERR_IMPORT_ATTRIBUTE_MISSING') throw error
+         const json = { type: 'json' }
+         await import(name, { assert: json, with: json })
+       }`,
+      name,
+    ],
+    { ...floorNodeOptions, cwd },
+  )
+  if (run.status !== 0) {
+    return (
+      run.error?.message || String(run.stderr).trim() || `exit ${run.status}`
+    )
   }
   return undefined
 }
 
 async function main(): Promise<void> {
   const floorNode = await ensureFloorNode()
-  const version = spawnSync(floorNode, ['--version'], { encoding: 'utf8' })
+  const version = spawnSync(floorNode, ['--version'], floorNodeOptions)
+  if (
+    version.status !== 0 ||
+    String(version.stdout).trim() !== `v${FLOOR_NODE_VERSION}`
+  ) {
+    throw new Error(`expected Node ${FLOOR_NODE_VERSION} at ${floorNode}`)
+  }
   logger.log(
     `floor node ready: ${String(version.stdout).trim()} at ${floorNode}`,
   )
 
   const failures: string[] = []
   let imported = 0
-  let skipped = 0
   const dirents = readdirSync(npmPackagesPath, { withFileTypes: true })
   for (let i = 0, { length } = dirents; i < length; i += 1) {
     const dirent = dirents[i]!
@@ -164,41 +175,16 @@ async function main(): Promise<void> {
       continue
     }
     const pkgJson = JSON.parse(readFileSync(pkgJsonPath, 'utf8'))
-    const entryRel = pkgJson.exports
-      ? resolveNodeEntry(pkgJson.exports['.'] ?? pkgJson.exports)
-      : pkgJson.main
-    if (!entryRel) {
-      skipped += 1
-      logger.log(
-        `skip ${dirent.name}: no node entry (bin-only or asset package)`,
-      )
-      continue
-    }
-    const entryUrl = pathToFileURL(path.join(pkgDir, entryRel)).href
-    // Dynamic import loads every entry kind a floor-pinned ESM consumer can
-    // reach: .cjs, .js/ESM, and .json (which requires the import attribute
-    // on every Node — `date` and `es-iterator-helpers` ship JSON entries).
-    const run = spawnSync(
-      floorNode,
-      [
-        '--input-type=module',
-        '-e',
-        "const s = process.argv[1]; await (s.endsWith('.json') ? import(s, { with: { type: 'json' } }) : import(s))",
-        entryUrl,
-      ],
-      { encoding: 'utf8' },
-    )
-    if (run.status === 0) {
-      imported += 1
+    const failure = smokePackage(floorNode, pkgDir, pkgJson.name)
+    if (failure) {
+      failures.push(`${pkgJson.name}: ${failure}`)
     } else {
-      failures.push(
-        `${dirent.name}: ${String(run.stderr).trim().split(/\r?\n/)[0]}`,
-      )
+      imported += 1
     }
   }
 
   logger.log(
-    `floor-node smoke: ${imported} imported, ${skipped} skipped, ${failures.length} failed ` +
+    `floor-node smoke: ${imported} loaded, ${failures.length} failed ` +
       `(node ${FLOOR_NODE_VERSION})`,
   )
   if (failures.length > 0) {
@@ -211,12 +197,11 @@ async function main(): Promise<void> {
 
 const SCRIPT_META: ScriptMeta = {
   describe:
-    'imports every npm override entry with the declared floor Node version',
+    'loads each npm override through require and import with the declared floor Node version',
   help: 'Usage: node scripts/npm/floor-node-smoke.mts',
   json: 'result',
 }
 
-// Importing FLOOR_NODE_VERSION does not trigger a download.
 if (isMainModule(import.meta.url)) {
   runMain(main, SCRIPT_META)
 }

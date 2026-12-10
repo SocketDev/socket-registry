@@ -1,6 +1,6 @@
 {
   "name": "@socketregistry/function.prototype.name",
-  "version": "1.0.8",
+  "version": "1.0.9",
   "description": "Socket.dev optimized package override for function.prototype.name",
   "keywords": [
     "Socket.dev",
@@ -55,7 +55,7 @@
     "provenance": true
   },
   "engines": {
-    "node": ">=24"
+    "node": ">=18"
   },
   "socket": {
     "categories": [
