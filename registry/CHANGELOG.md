@@ -5,6 +5,17 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.1.0](https://github.com/SocketDev/socket-registry/releases/tag/v2.1.0) - 2026-12-10
+
+### Changed
+
+- The npm manifest now includes eight more overrides and reports the Node range of each published package.
+- Updated Package URL JS to 1.7.1.
+
+### Fixed
+
+- Registry lookups now reject inherited ecosystem names and encode package paths.
+
 ## [2.0.5](https://github.com/SocketDev/socket-registry/releases/tag/v2.0.5) - 2026-07-27
 
 ### Fixed
