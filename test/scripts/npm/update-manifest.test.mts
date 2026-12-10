@@ -12,7 +12,10 @@
 
 import { describe, expect, test, vi } from 'vitest'
 
-import { diffDroppedPackages } from '../../../scripts/npm/update-manifest.mts'
+import {
+  createPackageMetadata,
+  diffDroppedPackages,
+} from '../../../scripts/npm/update-manifest.mts'
 
 import type { ManifestEntry } from '../../../scripts/npm/update-manifest.mts'
 
@@ -168,5 +171,24 @@ describe('update-manifest — dropped-package guard', () => {
       '@socketregistry/string.prototype.at',
     ])
     expect(report.removals).toEqual([])
+  })
+})
+
+describe('published override metadata', () => {
+  const local = { name: '@socketregistry/gopd', engines: { node: '>=24' } }
+  const published = { version: '1.0.7' }
+
+  test('uses the published Node range', () => {
+    const metadata = createPackageMetadata(local, {}, {}, 'gopd', {
+      ...published,
+      engines: { node: '>=18' },
+    })
+    expect(metadata).toMatchObject({ ...published, engines: { node: '>=18' } })
+  })
+
+  test('omits engines when the published package declares none', () => {
+    expect(
+      createPackageMetadata(local, {}, {}, 'gopd', published),
+    ).not.toHaveProperty('engines')
   })
 })

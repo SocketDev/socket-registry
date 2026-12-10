@@ -65,7 +65,6 @@
     "@sinclair/typebox": "catalog:",
     "@socketregistry/is-unicode-supported": "catalog:",
     "@socketregistry/packageurl-js": "catalog:",
-    "@socketregistry/packageurl-js-stable": "catalog:",
     "@socketsecurity/lib": "catalog:",
     "@socketsecurity/lib-stable": "catalog:",
     "@socketsecurity/sdk": "catalog:",

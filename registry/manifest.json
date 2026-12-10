@@ -6,7 +6,7 @@
         "categories": ["cleanup"],
         "deprecated": true,
         "engines": {
-          "node": ">=24"
+          "node": ">=18"
         },
         "interop": ["cjs"],
         "license": "BSD-3-Clause",
@@ -20,7 +20,7 @@
       {
         "categories": ["cleanup"],
         "engines": {
-          "node": ">=24"
+          "node": ">=18"
         },
         "interop": ["cjs", "esm"],
         "license": "MIT",
@@ -34,7 +34,7 @@
       {
         "categories": ["cleanup"],
         "engines": {
-          "node": ">=24"
+          "node": ">=18"
         },
         "interop": ["cjs"],
         "license": "MIT",
@@ -48,7 +48,7 @@
       {
         "categories": ["cleanup"],
         "engines": {
-          "node": ">=24"
+          "node": ">=18"
         },
         "interop": ["cjs"],
         "license": "MIT",
@@ -62,7 +62,7 @@
       {
         "categories": ["cleanup"],
         "engines": {
-          "node": ">=24"
+          "node": ">=18"
         },
         "interop": ["cjs"],
         "license": "MIT",
@@ -76,7 +76,7 @@
       {
         "categories": ["cleanup"],
         "engines": {
-          "node": ">=24"
+          "node": ">=18"
         },
         "interop": ["cjs"],
         "license": "MIT",
@@ -90,7 +90,7 @@
       {
         "categories": ["cleanup"],
         "engines": {
-          "node": ">=24"
+          "node": ">=18"
         },
         "interop": ["cjs"],
         "license": "MIT",
@@ -104,7 +104,7 @@
       {
         "categories": ["cleanup"],
         "engines": {
-          "node": ">=24"
+          "node": ">=18"
         },
         "interop": ["cjs"],
         "license": "MIT",
@@ -118,7 +118,7 @@
       {
         "categories": ["cleanup"],
         "engines": {
-          "node": ">=24"
+          "node": ">=18"
         },
         "interop": ["cjs"],
         "license": "MIT",
@@ -132,7 +132,7 @@
       {
         "categories": ["cleanup"],
         "engines": {
-          "node": ">=24"
+          "node": ">=18"
         },
         "interop": ["cjs"],
         "license": "MIT",
@@ -146,7 +146,7 @@
       {
         "categories": ["cleanup"],
         "engines": {
-          "node": ">=24"
+          "node": ">=18"
         },
         "interop": ["cjs"],
         "license": "MIT",
@@ -160,7 +160,7 @@
       {
         "categories": ["cleanup"],
         "engines": {
-          "node": ">=24"
+          "node": ">=18"
         },
         "interop": ["cjs"],
         "license": "MIT",
@@ -174,7 +174,7 @@
       {
         "categories": ["cleanup"],
         "engines": {
-          "node": ">=24"
+          "node": ">=18"
         },
         "interop": ["cjs"],
         "license": "MIT",
@@ -188,7 +188,7 @@
       {
         "categories": ["cleanup"],
         "engines": {
-          "node": ">=24"
+          "node": ">=18"
         },
         "interop": ["cjs"],
         "license": "MIT",
@@ -202,7 +202,7 @@
       {
         "categories": ["cleanup"],
         "engines": {
-          "node": ">=24"
+          "node": ">=18"
         },
         "interop": ["cjs"],
         "license": "MIT",
@@ -216,7 +216,7 @@
       {
         "categories": ["cleanup"],
         "engines": {
-          "node": ">=24"
+          "node": ">=18"
         },
         "interop": ["cjs"],
         "license": "MIT",
@@ -230,7 +230,7 @@
       {
         "categories": ["cleanup"],
         "engines": {
-          "node": ">=24"
+          "node": ">=18"
         },
         "interop": ["cjs"],
         "license": "MIT",
@@ -244,7 +244,7 @@
       {
         "categories": ["cleanup"],
         "engines": {
-          "node": ">=24"
+          "node": ">=18"
         },
         "interop": ["cjs"],
         "license": "MIT",
@@ -258,7 +258,7 @@
       {
         "categories": ["cleanup"],
         "engines": {
-          "node": ">=24"
+          "node": ">=18"
         },
         "interop": ["cjs"],
         "license": "MIT",
@@ -272,7 +272,7 @@
       {
         "categories": ["cleanup"],
         "engines": {
-          "node": ">=24"
+          "node": ">=18"
         },
         "interop": ["cjs"],
         "license": "MIT",
@@ -286,7 +286,7 @@
       {
         "categories": ["cleanup"],
         "engines": {
-          "node": ">=24"
+          "node": ">=18"
         },
         "interop": ["cjs"],
         "license": "MIT",
@@ -300,7 +300,7 @@
       {
         "categories": ["cleanup"],
         "engines": {
-          "node": ">=24"
+          "node": ">=18"
         },
         "interop": ["browserify", "cjs"],
         "license": "MIT",
@@ -314,7 +314,7 @@
       {
         "categories": ["cleanup"],
         "engines": {
-          "node": ">=24"
+          "node": ">=18"
         },
         "interop": ["cjs"],
         "license": "MIT",
@@ -328,7 +328,7 @@
       {
         "categories": ["cleanup"],
         "engines": {
-          "node": ">=24"
+          "node": ">=18"
         },
         "interop": ["cjs"],
         "license": "MIT",
@@ -338,7 +338,7 @@
       }
     ],
     [
-      "pkg:npm/%40socketregistry/date@1.0.8",
+      "pkg:npm/%40socketregistry/data-view-buffer@1.0.0",
       {
         "categories": ["cleanup"],
         "engines": {
@@ -346,8 +346,51 @@
         },
         "interop": ["cjs"],
         "license": "MIT",
+        "name": "@socketregistry/data-view-buffer",
+        "package": "data-view-buffer",
+        "version": "1.0.0"
+      }
+    ],
+    [
+      "pkg:npm/%40socketregistry/data-view-byte-length@1.0.0",
+      {
+        "categories": ["cleanup"],
+        "engines": {
+          "node": ">=24"
+        },
+        "interop": ["cjs"],
+        "license": "MIT",
+        "name": "@socketregistry/data-view-byte-length",
+        "package": "data-view-byte-length",
+        "version": "1.0.0"
+      }
+    ],
+    [
+      "pkg:npm/%40socketregistry/data-view-byte-offset@1.0.0",
+      {
+        "categories": ["cleanup"],
+        "engines": {
+          "node": ">=24"
+        },
+        "interop": ["cjs"],
+        "license": "MIT",
+        "name": "@socketregistry/data-view-byte-offset",
+        "package": "data-view-byte-offset",
+        "version": "1.0.0"
+      }
+    ],
+    [
+      "pkg:npm/%40socketregistry/date@1.0.8",
+      {
+        "categories": ["cleanup"],
+        "engines": {
+          "node": ">=18"
+        },
+        "interop": ["cjs"],
+        "license": "MIT",
         "name": "@socketregistry/date",
         "package": "date",
+        "upstreamCompatRange": "^2",
         "version": "1.0.8"
       }
     ],
@@ -356,7 +399,7 @@
       {
         "categories": ["cleanup"],
         "engines": {
-          "node": ">=24"
+          "node": ">=18"
         },
         "interop": ["browserify", "cjs"],
         "license": "MIT",
@@ -370,7 +413,7 @@
       {
         "categories": ["cleanup"],
         "engines": {
-          "node": ">=24"
+          "node": ">=18"
         },
         "interop": ["cjs"],
         "license": "MIT",
@@ -384,7 +427,7 @@
       {
         "categories": ["cleanup"],
         "engines": {
-          "node": ">=24"
+          "node": ">=18"
         },
         "interop": ["cjs"],
         "license": "MIT",
@@ -398,7 +441,7 @@
       {
         "categories": ["cleanup"],
         "engines": {
-          "node": ">=24"
+          "node": ">=18"
         },
         "interop": ["cjs"],
         "license": "MIT",
@@ -412,7 +455,7 @@
       {
         "categories": ["cleanup"],
         "engines": {
-          "node": ">=24"
+          "node": ">=18"
         },
         "interop": ["cjs"],
         "license": "MIT",
@@ -426,7 +469,7 @@
       {
         "categories": ["cleanup"],
         "engines": {
-          "node": ">=24"
+          "node": ">=18"
         },
         "interop": ["cjs"],
         "license": "MIT",
@@ -440,7 +483,7 @@
       {
         "categories": ["cleanup"],
         "engines": {
-          "node": ">=24"
+          "node": ">=18"
         },
         "interop": ["cjs"],
         "license": "MIT",
@@ -450,11 +493,25 @@
       }
     ],
     [
-      "pkg:npm/%40socketregistry/es6-object-assign@1.0.9",
+      "pkg:npm/%40socketregistry/es-to-primitive@1.0.0",
       {
         "categories": ["cleanup"],
         "engines": {
           "node": ">=24"
+        },
+        "interop": ["cjs"],
+        "license": "MIT",
+        "name": "@socketregistry/es-to-primitive",
+        "package": "es-to-primitive",
+        "version": "1.0.0"
+      }
+    ],
+    [
+      "pkg:npm/%40socketregistry/es6-object-assign@1.0.9",
+      {
+        "categories": ["cleanup"],
+        "engines": {
+          "node": ">=18"
         },
         "interop": ["cjs"],
         "license": "MIT",
@@ -468,7 +525,7 @@
       {
         "categories": ["cleanup"],
         "engines": {
-          "node": ">=24"
+          "node": ">=18"
         },
         "interop": ["cjs"],
         "license": "ISC",
@@ -482,7 +539,7 @@
       {
         "categories": ["cleanup"],
         "engines": {
-          "node": ">=24"
+          "node": ">=18"
         },
         "interop": ["cjs"],
         "license": "MIT",
@@ -496,7 +553,7 @@
       {
         "categories": ["cleanup"],
         "engines": {
-          "node": ">=24"
+          "node": ">=18"
         },
         "interop": ["cjs"],
         "license": "MIT",
@@ -510,7 +567,7 @@
       {
         "categories": ["cleanup"],
         "engines": {
-          "node": ">=24"
+          "node": ">=18"
         },
         "interop": ["cjs"],
         "license": "MIT",
@@ -524,7 +581,7 @@
       {
         "categories": ["cleanup"],
         "engines": {
-          "node": ">=24"
+          "node": ">=18"
         },
         "interop": ["cjs"],
         "license": "MIT",
@@ -538,7 +595,7 @@
       {
         "categories": ["cleanup"],
         "engines": {
-          "node": ">=24"
+          "node": ">=18"
         },
         "interop": ["cjs"],
         "license": "MIT",
@@ -552,7 +609,7 @@
       {
         "categories": ["cleanup"],
         "engines": {
-          "node": ">=24"
+          "node": ">=18"
         },
         "interop": ["cjs"],
         "license": "MIT",
@@ -566,7 +623,7 @@
       {
         "categories": ["cleanup"],
         "engines": {
-          "node": ">=24"
+          "node": ">=18"
         },
         "interop": ["cjs"],
         "license": "MIT",
@@ -580,7 +637,7 @@
       {
         "categories": ["cleanup"],
         "engines": {
-          "node": ">=24"
+          "node": ">=18"
         },
         "interop": ["cjs"],
         "license": "(Apache-2.0 OR MPL-1.1)",
@@ -594,7 +651,7 @@
       {
         "categories": ["cleanup"],
         "engines": {
-          "node": ">=24"
+          "node": ">=18"
         },
         "interop": ["cjs"],
         "license": "MIT",
@@ -608,7 +665,7 @@
       {
         "categories": ["cleanup"],
         "engines": {
-          "node": ">=24"
+          "node": ">=18"
         },
         "interop": ["cjs"],
         "license": "MIT",
@@ -622,7 +679,7 @@
       {
         "categories": ["cleanup"],
         "engines": {
-          "node": ">=24"
+          "node": ">=18"
         },
         "interop": ["cjs"],
         "license": "MIT",
@@ -636,7 +693,7 @@
       {
         "categories": ["cleanup"],
         "engines": {
-          "node": ">=24"
+          "node": ">=18"
         },
         "interop": ["cjs"],
         "license": "MIT",
@@ -650,7 +707,7 @@
       {
         "categories": ["cleanup"],
         "engines": {
-          "node": ">=24"
+          "node": ">=18"
         },
         "interop": ["cjs"],
         "license": "MIT",
@@ -664,7 +721,7 @@
       {
         "categories": ["cleanup"],
         "engines": {
-          "node": ">=24"
+          "node": ">=18"
         },
         "interop": ["cjs"],
         "license": "MIT",
@@ -678,7 +735,7 @@
       {
         "categories": ["cleanup"],
         "engines": {
-          "node": ">=24"
+          "node": ">=18"
         },
         "interop": ["cjs", "esm"],
         "license": "MIT",
@@ -692,7 +749,7 @@
       {
         "categories": ["cleanup"],
         "engines": {
-          "node": ">=24"
+          "node": ">=18"
         },
         "interop": ["cjs", "esm"],
         "license": "MIT",
@@ -706,7 +763,7 @@
       {
         "categories": ["cleanup"],
         "engines": {
-          "node": ">=24"
+          "node": ">=18"
         },
         "interop": ["cjs"],
         "license": "MIT",
@@ -720,7 +777,7 @@
       {
         "categories": ["cleanup"],
         "engines": {
-          "node": ">=24"
+          "node": ">=18"
         },
         "interop": ["browserify", "cjs"],
         "license": "MIT",
@@ -734,7 +791,7 @@
       {
         "categories": ["cleanup"],
         "engines": {
-          "node": ">=24"
+          "node": ">=18"
         },
         "interop": ["browserify", "cjs"],
         "license": "MIT",
@@ -744,11 +801,26 @@
       }
     ],
     [
-      "pkg:npm/%40socketregistry/is-bigint@1.0.12",
+      "pkg:npm/%40socketregistry/is-async-function@1.0.0",
       {
         "categories": ["cleanup"],
         "engines": {
           "node": ">=24"
+        },
+        "interop": ["cjs"],
+        "license": "MIT",
+        "name": "@socketregistry/is-async-function",
+        "package": "is-async-function",
+        "upstreamCompatRange": "^2",
+        "version": "1.0.0"
+      }
+    ],
+    [
+      "pkg:npm/%40socketregistry/is-bigint@1.0.12",
+      {
+        "categories": ["cleanup"],
+        "engines": {
+          "node": ">=18"
         },
         "interop": ["browserify", "cjs"],
         "license": "MIT",
@@ -762,7 +834,7 @@
       {
         "categories": ["cleanup"],
         "engines": {
-          "node": ">=24"
+          "node": ">=18"
         },
         "interop": ["browserify", "cjs"],
         "license": "MIT",
@@ -776,7 +848,7 @@
       {
         "categories": ["cleanup"],
         "engines": {
-          "node": ">=24"
+          "node": ">=18"
         },
         "interop": ["browserify", "cjs"],
         "license": "MIT",
@@ -786,11 +858,25 @@
       }
     ],
     [
-      "pkg:npm/%40socketregistry/is-date-object@1.0.10",
+      "pkg:npm/%40socketregistry/is-data-view@1.0.0",
       {
         "categories": ["cleanup"],
         "engines": {
           "node": ">=24"
+        },
+        "interop": ["cjs"],
+        "license": "MIT",
+        "name": "@socketregistry/is-data-view",
+        "package": "is-data-view",
+        "version": "1.0.0"
+      }
+    ],
+    [
+      "pkg:npm/%40socketregistry/is-date-object@1.0.10",
+      {
+        "categories": ["cleanup"],
+        "engines": {
+          "node": ">=18"
         },
         "interop": ["browserify", "cjs"],
         "license": "MIT",
@@ -804,7 +890,7 @@
       {
         "categories": ["cleanup"],
         "engines": {
-          "node": ">=24"
+          "node": ">=18"
         },
         "interop": ["browserify", "cjs"],
         "license": "MIT",
@@ -818,7 +904,7 @@
       {
         "categories": ["cleanup"],
         "engines": {
-          "node": ">=24"
+          "node": ">=18"
         },
         "interop": ["cjs", "esm"],
         "license": "MIT",
@@ -832,7 +918,7 @@
       {
         "categories": ["cleanup"],
         "engines": {
-          "node": ">=24"
+          "node": ">=18"
         },
         "interop": ["browserify", "cjs"],
         "license": "MIT",
@@ -846,7 +932,7 @@
       {
         "categories": ["cleanup"],
         "engines": {
-          "node": ">=24"
+          "node": ">=18"
         },
         "interop": ["cjs"],
         "license": "MIT",
@@ -860,7 +946,7 @@
       {
         "categories": ["cleanup"],
         "engines": {
-          "node": ">=24"
+          "node": ">=18"
         },
         "interop": ["cjs"],
         "license": "MIT",
@@ -874,7 +960,7 @@
       {
         "categories": ["cleanup"],
         "engines": {
-          "node": ">=24"
+          "node": ">=18"
         },
         "interop": ["browserify", "cjs"],
         "license": "MIT",
@@ -888,7 +974,7 @@
       {
         "categories": ["cleanup"],
         "engines": {
-          "node": ">=24"
+          "node": ">=18"
         },
         "interop": ["browserify", "cjs"],
         "license": "MIT",
@@ -902,7 +988,7 @@
       {
         "categories": ["cleanup"],
         "engines": {
-          "node": ">=24"
+          "node": ">=18"
         },
         "interop": ["browserify", "cjs"],
         "license": "MIT",
@@ -916,7 +1002,7 @@
       {
         "categories": ["cleanup"],
         "engines": {
-          "node": ">=24"
+          "node": ">=18"
         },
         "interop": ["browserify", "cjs"],
         "license": "MIT",
@@ -930,7 +1016,7 @@
       {
         "categories": ["cleanup"],
         "engines": {
-          "node": ">=24"
+          "node": ">=18"
         },
         "interop": ["browserify", "cjs"],
         "license": "MIT",
@@ -944,7 +1030,7 @@
       {
         "categories": ["cleanup"],
         "engines": {
-          "node": ">=24"
+          "node": ">=18"
         },
         "interop": ["browserify", "cjs"],
         "license": "MIT",
@@ -958,7 +1044,7 @@
       {
         "categories": ["cleanup"],
         "engines": {
-          "node": ">=24"
+          "node": ">=18"
         },
         "interop": ["browserify", "cjs"],
         "license": "MIT",
@@ -972,7 +1058,7 @@
       {
         "categories": ["cleanup"],
         "engines": {
-          "node": ">=24"
+          "node": ">=18"
         },
         "interop": ["cjs", "esm"],
         "license": "MIT",
@@ -986,7 +1072,7 @@
       {
         "categories": ["cleanup"],
         "engines": {
-          "node": ">=24"
+          "node": ">=18"
         },
         "interop": ["browserify", "cjs"],
         "license": "MIT",
@@ -1000,7 +1086,7 @@
       {
         "categories": ["cleanup"],
         "engines": {
-          "node": ">=24"
+          "node": ">=18"
         },
         "interop": ["cjs"],
         "license": "MIT",
@@ -1014,7 +1100,7 @@
       {
         "categories": ["cleanup"],
         "engines": {
-          "node": ">=24"
+          "node": ">=18"
         },
         "interop": ["browserify", "cjs"],
         "license": "MIT",
@@ -1028,7 +1114,7 @@
       {
         "categories": ["cleanup"],
         "engines": {
-          "node": ">=24"
+          "node": ">=18"
         },
         "interop": ["cjs"],
         "license": "MIT",
@@ -1042,7 +1128,7 @@
       {
         "categories": ["cleanup"],
         "engines": {
-          "node": ">=24"
+          "node": ">=18"
         },
         "interop": ["cjs"],
         "license": "MIT",
@@ -1052,7 +1138,7 @@
       }
     ],
     [
-      "pkg:npm/%40socketregistry/json-stable-stringify@1.0.13",
+      "pkg:npm/%40socketregistry/json-stable-stringify@1.0.14",
       {
         "categories": ["cleanup", "levelup"],
         "engines": {
@@ -1062,7 +1148,7 @@
         "license": "MIT",
         "name": "@socketregistry/json-stable-stringify",
         "package": "json-stable-stringify",
-        "version": "1.0.13"
+        "version": "1.0.14"
       }
     ],
     [
@@ -1070,7 +1156,7 @@
       {
         "categories": ["cleanup"],
         "engines": {
-          "node": ">=24"
+          "node": ">=18"
         },
         "interop": ["cjs"],
         "license": "Public Domain",
@@ -1084,7 +1170,7 @@
       {
         "categories": ["cleanup"],
         "engines": {
-          "node": ">=24"
+          "node": ">=18"
         },
         "interop": ["cjs"],
         "license": "MIT",
@@ -1098,7 +1184,7 @@
       {
         "categories": ["cleanup"],
         "engines": {
-          "node": ">=24"
+          "node": ">=18"
         },
         "interop": ["cjs"],
         "license": "MIT",
@@ -1112,7 +1198,7 @@
       {
         "categories": ["cleanup"],
         "engines": {
-          "node": ">=24"
+          "node": ">=18"
         },
         "interop": ["cjs"],
         "license": "MIT",
@@ -1126,7 +1212,7 @@
       {
         "categories": ["cleanup"],
         "engines": {
-          "node": ">=24"
+          "node": ">=18"
         },
         "interop": ["cjs"],
         "license": "MIT",
@@ -1140,7 +1226,7 @@
       {
         "categories": ["cleanup"],
         "engines": {
-          "node": ">=24"
+          "node": ">=18"
         },
         "interop": ["cjs"],
         "license": "MIT",
@@ -1154,7 +1240,7 @@
       {
         "categories": ["cleanup"],
         "engines": {
-          "node": ">=24"
+          "node": ">=18"
         },
         "interop": ["cjs"],
         "license": "MIT",
@@ -1168,7 +1254,7 @@
       {
         "categories": ["cleanup"],
         "engines": {
-          "node": ">=24"
+          "node": ">=18"
         },
         "interop": ["cjs"],
         "license": "MIT",
@@ -1182,7 +1268,7 @@
       {
         "categories": ["cleanup"],
         "engines": {
-          "node": ">=24"
+          "node": ">=18"
         },
         "interop": ["cjs"],
         "license": "MIT",
@@ -1196,7 +1282,7 @@
       {
         "categories": ["cleanup"],
         "engines": {
-          "node": ">=24"
+          "node": ">=18"
         },
         "interop": ["cjs"],
         "license": "MIT",
@@ -1210,7 +1296,7 @@
       {
         "categories": ["cleanup"],
         "engines": {
-          "node": ">=24"
+          "node": ">=18"
         },
         "interop": ["cjs"],
         "license": "MIT",
@@ -1224,7 +1310,7 @@
       {
         "categories": ["cleanup"],
         "engines": {
-          "node": ">=24"
+          "node": ">=18"
         },
         "interop": ["cjs"],
         "license": "MIT",
@@ -1238,7 +1324,7 @@
       {
         "categories": ["cleanup"],
         "engines": {
-          "node": ">=24"
+          "node": ">=18"
         },
         "interop": ["cjs"],
         "license": "MIT",
@@ -1248,17 +1334,31 @@
       }
     ],
     [
-      "pkg:npm/%40socketregistry/packageurl-js@1.5.3",
+      "pkg:npm/%40socketregistry/own-keys@1.0.0",
       {
-        "categories": ["levelup"],
+        "categories": ["cleanup"],
         "engines": {
           "node": ">=24"
         },
         "interop": ["cjs"],
         "license": "MIT",
+        "name": "@socketregistry/own-keys",
+        "package": "own-keys",
+        "version": "1.0.0"
+      }
+    ],
+    [
+      "pkg:npm/%40socketregistry/packageurl-js@1.7.1",
+      {
+        "categories": ["levelup"],
+        "engines": {
+          "node": ">=18.20.8"
+        },
+        "interop": ["cjs"],
+        "license": "MIT",
         "name": "@socketregistry/packageurl-js",
         "package": "packageurl-js",
-        "version": "1.5.3"
+        "version": "1.7.1"
       }
     ],
     [
@@ -1266,7 +1366,7 @@
       {
         "categories": ["cleanup"],
         "engines": {
-          "node": ">=24"
+          "node": ">=18"
         },
         "interop": ["cjs"],
         "license": "MIT",
@@ -1280,7 +1380,7 @@
       {
         "categories": ["cleanup"],
         "engines": {
-          "node": ">=24"
+          "node": ">=18"
         },
         "interop": ["cjs"],
         "license": "MIT",
@@ -1294,12 +1394,13 @@
       {
         "categories": ["cleanup"],
         "engines": {
-          "node": ">=24"
+          "node": ">=18"
         },
         "interop": ["cjs"],
         "license": "MIT",
         "name": "@socketregistry/promise.any",
         "package": "promise.any",
+        "upstreamCompatRange": ">=1",
         "version": "1.0.8"
       }
     ],
@@ -1308,7 +1409,7 @@
       {
         "categories": ["cleanup"],
         "engines": {
-          "node": ">=24"
+          "node": ">=18"
         },
         "interop": ["cjs"],
         "license": "MIT",
@@ -1322,7 +1423,7 @@
       {
         "categories": ["cleanup"],
         "engines": {
-          "node": ">=24"
+          "node": ">=18"
         },
         "interop": ["cjs"],
         "license": "MIT",
@@ -1336,7 +1437,7 @@
       {
         "categories": ["cleanup"],
         "engines": {
-          "node": ">=24"
+          "node": ">=18"
         },
         "interop": ["cjs"],
         "license": "MIT",
@@ -1350,7 +1451,7 @@
       {
         "categories": ["cleanup"],
         "engines": {
-          "node": ">=24"
+          "node": ">=18"
         },
         "interop": ["cjs"],
         "license": "MIT",
@@ -1364,7 +1465,7 @@
       {
         "categories": ["cleanup"],
         "engines": {
-          "node": ">=24"
+          "node": ">=18"
         },
         "interop": ["cjs"],
         "license": "MIT",
@@ -1378,7 +1479,7 @@
       {
         "categories": ["cleanup"],
         "engines": {
-          "node": ">=24"
+          "node": ">=18"
         },
         "interop": ["cjs"],
         "license": "MIT",
@@ -1392,7 +1493,7 @@
       {
         "categories": ["cleanup"],
         "engines": {
-          "node": ">=24"
+          "node": ">=18"
         },
         "interop": ["cjs"],
         "license": "MIT",
@@ -1406,7 +1507,7 @@
       {
         "categories": ["cleanup"],
         "engines": {
-          "node": ">=24"
+          "node": ">=18"
         },
         "interop": ["cjs"],
         "license": "MIT",
@@ -1420,7 +1521,7 @@
       {
         "categories": ["cleanup"],
         "engines": {
-          "node": ">=24"
+          "node": ">=18"
         },
         "interop": ["cjs"],
         "license": "MIT",
@@ -1434,7 +1535,7 @@
       {
         "categories": ["cleanup"],
         "engines": {
-          "node": ">=24"
+          "node": ">=18"
         },
         "interop": ["cjs"],
         "license": "MIT",
@@ -1444,11 +1545,25 @@
       }
     ],
     [
-      "pkg:npm/%40socketregistry/string.fromcodepoint@1.0.8",
+      "pkg:npm/%40socketregistry/stop-iteration-iterator@1.0.0",
       {
         "categories": ["cleanup"],
         "engines": {
           "node": ">=24"
+        },
+        "interop": ["cjs"],
+        "license": "MIT",
+        "name": "@socketregistry/stop-iteration-iterator",
+        "package": "stop-iteration-iterator",
+        "version": "1.0.0"
+      }
+    ],
+    [
+      "pkg:npm/%40socketregistry/string.fromcodepoint@1.0.8",
+      {
+        "categories": ["cleanup"],
+        "engines": {
+          "node": ">=18"
         },
         "interop": ["cjs"],
         "license": "MIT",
@@ -1462,7 +1577,7 @@
       {
         "categories": ["cleanup"],
         "engines": {
-          "node": ">=24"
+          "node": ">=18"
         },
         "interop": ["cjs"],
         "license": "MIT",
@@ -1476,7 +1591,7 @@
       {
         "categories": ["cleanup"],
         "engines": {
-          "node": ">=24"
+          "node": ">=18"
         },
         "interop": ["cjs"],
         "license": "MIT",
@@ -1490,7 +1605,7 @@
       {
         "categories": ["cleanup"],
         "engines": {
-          "node": ">=24"
+          "node": ">=18"
         },
         "interop": ["cjs"],
         "license": "MIT",
@@ -1504,7 +1619,7 @@
       {
         "categories": ["cleanup"],
         "engines": {
-          "node": ">=24"
+          "node": ">=18"
         },
         "interop": ["cjs"],
         "license": "MIT",
@@ -1518,7 +1633,7 @@
       {
         "categories": ["cleanup"],
         "engines": {
-          "node": ">=24"
+          "node": ">=18"
         },
         "interop": ["cjs"],
         "license": "MIT",
@@ -1532,7 +1647,7 @@
       {
         "categories": ["cleanup"],
         "engines": {
-          "node": ">=24"
+          "node": ">=18"
         },
         "interop": ["cjs"],
         "license": "MIT",
@@ -1546,7 +1661,7 @@
       {
         "categories": ["cleanup"],
         "engines": {
-          "node": ">=24"
+          "node": ">=18"
         },
         "interop": ["cjs"],
         "license": "MIT",
@@ -1560,7 +1675,7 @@
       {
         "categories": ["cleanup"],
         "engines": {
-          "node": ">=24"
+          "node": ">=18"
         },
         "interop": ["cjs"],
         "license": "MIT",
@@ -1574,7 +1689,7 @@
       {
         "categories": ["cleanup"],
         "engines": {
-          "node": ">=24"
+          "node": ">=18"
         },
         "interop": ["cjs"],
         "license": "MIT",
@@ -1588,7 +1703,7 @@
       {
         "categories": ["cleanup"],
         "engines": {
-          "node": ">=24"
+          "node": ">=18"
         },
         "interop": ["cjs"],
         "license": "MIT",
@@ -1602,7 +1717,7 @@
       {
         "categories": ["cleanup"],
         "engines": {
-          "node": ">=24"
+          "node": ">=18"
         },
         "interop": ["cjs"],
         "license": "MIT",
@@ -1616,7 +1731,7 @@
       {
         "categories": ["cleanup"],
         "engines": {
-          "node": ">=24"
+          "node": ">=18"
         },
         "interop": ["cjs"],
         "license": "MIT",
@@ -1630,7 +1745,7 @@
       {
         "categories": ["cleanup"],
         "engines": {
-          "node": ">=24"
+          "node": ">=18"
         },
         "interop": ["cjs"],
         "license": "MIT",
@@ -1644,7 +1759,7 @@
       {
         "categories": ["cleanup"],
         "engines": {
-          "node": ">=24"
+          "node": ">=18"
         },
         "interop": ["cjs"],
         "license": "MIT",
@@ -1658,7 +1773,7 @@
       {
         "categories": ["cleanup"],
         "engines": {
-          "node": ">=24"
+          "node": ">=18"
         },
         "interop": ["cjs"],
         "license": "MIT",
@@ -1672,7 +1787,7 @@
       {
         "categories": ["cleanup"],
         "engines": {
-          "node": ">=24"
+          "node": ">=18"
         },
         "interop": ["cjs"],
         "license": "MIT",
@@ -1686,7 +1801,7 @@
       {
         "categories": ["cleanup"],
         "engines": {
-          "node": ">=24"
+          "node": ">=18"
         },
         "interop": ["cjs"],
         "license": "MIT",
@@ -1700,7 +1815,7 @@
       {
         "categories": ["cleanup"],
         "engines": {
-          "node": ">=24"
+          "node": ">=18"
         },
         "interop": ["cjs"],
         "license": "MIT",
@@ -1714,7 +1829,7 @@
       {
         "categories": ["cleanup"],
         "engines": {
-          "node": ">=24"
+          "node": ">=18"
         },
         "interop": ["cjs"],
         "license": "MIT",
@@ -1728,7 +1843,7 @@
       {
         "categories": ["cleanup"],
         "engines": {
-          "node": ">=24"
+          "node": ">=18"
         },
         "interop": ["cjs"],
         "license": "MIT",
@@ -1742,7 +1857,7 @@
       {
         "categories": ["cleanup"],
         "engines": {
-          "node": ">=24"
+          "node": ">=18"
         },
         "interop": ["cjs"],
         "license": "MIT",
@@ -1756,7 +1871,7 @@
       {
         "categories": ["cleanup"],
         "engines": {
-          "node": ">=24"
+          "node": ">=18"
         },
         "interop": ["cjs"],
         "license": "MIT",
@@ -1770,7 +1885,7 @@
       {
         "categories": ["cleanup"],
         "engines": {
-          "node": ">=24"
+          "node": ">=18"
         },
         "interop": ["cjs"],
         "license": "MIT",
@@ -1784,7 +1899,7 @@
       {
         "categories": ["cleanup"],
         "engines": {
-          "node": ">=24"
+          "node": ">=18"
         },
         "interop": ["cjs"],
         "license": "MIT",
@@ -1798,7 +1913,7 @@
       {
         "categories": ["cleanup"],
         "engines": {
-          "node": ">=24"
+          "node": ">=18"
         },
         "interop": ["cjs"],
         "license": "MIT",
@@ -1812,7 +1927,7 @@
       {
         "categories": ["cleanup"],
         "engines": {
-          "node": ">=24"
+          "node": ">=18"
         },
         "interop": ["cjs"],
         "license": "MIT",
@@ -1826,7 +1941,7 @@
       {
         "categories": ["cleanup"],
         "engines": {
-          "node": ">=24"
+          "node": ">=18"
         },
         "interop": ["cjs"],
         "license": "MIT",
@@ -1840,7 +1955,7 @@
       {
         "categories": ["cleanup"],
         "engines": {
-          "node": ">=24"
+          "node": ">=18"
         },
         "interop": ["cjs", "esm"],
         "license": "MIT",
@@ -1850,7 +1965,7 @@
       }
     ],
     [
-      "pkg:npm/shell-quote@1.10.0",
+      "pkg:npm/shell-quote@1.12.0",
       {
         "categories": ["tuneup"],
         "engines": {
@@ -1860,7 +1975,7 @@
         "license": "MIT",
         "name": "shell-quote",
         "package": "shell-quote",
-        "version": "1.10.0"
+        "version": "1.12.0"
       }
     ]
   ]
