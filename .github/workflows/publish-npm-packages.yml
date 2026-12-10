@@ -3,8 +3,13 @@ name: 📦 npm publish packages
 on:
   workflow_dispatch:
     inputs:
+      mode:
+        description: Prepare an override release PR or stage the selected packages.
+        type: choice
+        options: [publish, release-pr]
+        default: publish
       publish:
-        description: 'Stage packages for approval. The default is a dry run.'
+        description: Apply the selected mode. The default is a dry run.
         type: boolean
         default: false
       dist-tag:
@@ -24,17 +29,14 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  publish:
-    name: Stage npm packages
+  prepare:
+    name: Prepare npm override versions
+    if: inputs.mode == 'release-pr' && (!inputs.publish || github.ref == format('refs/heads/{0}', github.event.repository.default_branch))
     runs-on: ubuntu-24.04
     timeout-minutes: 45
-    # npm trusted publishing matches this environment.
-    environment: publish-npm
-    permissions:
-      contents: read
-      id-token: write # Required for npm trusted publishing.
     steps:
-      - name: Check out the workflow revision
+      - &checkout
+        name: Check out the workflow revision
         shell: bash
         env:
           CHECKOUT_TOKEN: ${{ github.token }}
@@ -49,6 +51,38 @@ jobs:
             GIT_CONFIG_VALUE_0="AUTHORIZATION: basic $auth" \
             git fetch --quiet --tags origin "$GITHUB_SHA"
           git checkout --quiet --detach FETCH_HEAD
+      - name: Prepare the selected override versions
+        env:
+          ONLY: ${{ inputs.only }}
+        run: |
+          bash scripts/ci/with-toolchain.sh bash -e -c '
+            args=(--overrides-only)
+            if [[ -n "$ONLY" ]]; then args+=(--only "$ONLY"); fi
+            node scripts/npm/release-npm-packages.mts "${args[@]}"
+            git diff --stat
+          '
+      - name: Open the signed release PR
+        if: inputs.publish
+        env:
+          CLIENT_ID: ${{ secrets.SOCKET_RELEASE_CLIENT_ID || vars.SOCKET_RELEASE_CLIENT_ID }}
+          APP_PRIVATE_KEY: ${{ secrets.SOCKET_RELEASE_APP_PRIVATE_KEY }}
+          PR_CLIENT_ID: ${{ secrets.SOCKET_PR_CLIENT_ID || vars.SOCKET_PR_CLIENT_ID }}
+          PR_PRIVATE_KEY: ${{ secrets.SOCKET_PR_APP_PRIVATE_KEY }}
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+        run: bash scripts/ci/open-release-pr.sh overrides
+
+  publish:
+    name: Stage npm packages
+    if: inputs.mode == 'publish'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    # npm trusted publishing matches this environment.
+    environment: publish-npm
+    permissions:
+      contents: read
+      id-token: write # Required for npm trusted publishing.
+    steps:
+      - *checkout
       - name: Restrict the latest dist-tag to the default branch
         if: inputs.publish && inputs.dist-tag == 'latest'
         env:

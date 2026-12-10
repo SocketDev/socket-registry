@@ -153,6 +153,11 @@ describe('approval eligibility', () => {
         stageId: 'eligible-stage',
       },
       {
+        name: '@socketsecurity/registry',
+        version: '2.1.0',
+        stageId: 'registry-stage',
+      },
+      {
         name: '@unrelated/package',
         version: '1.0.0',
         stageId: 'unrelated-stage',
@@ -193,4 +198,24 @@ describe('approval eligibility', () => {
     expect(runCommand).not.toHaveBeenCalled()
     expect(password).not.toHaveBeenCalled()
   })
+})
+
+test('override approval respects --only and leaves the registry to its own release', async () => {
+  const { approveStagedPackages } =
+    await import('../../../scripts/npm/publish-npm-packages-publish.mts')
+  isAlreadyPublished.mockClear()
+  listStagedPackages.mockResolvedValue([
+    { name: '@example/eligible', version: '1.0.0', stageId: 'other-stage' },
+  ])
+  await approveStagedPackages(
+    { fails: [] },
+    { only: 'already-public', dryRun: true },
+  )
+  expect(isAlreadyPublished).not.toHaveBeenCalledWith(
+    '@example/eligible',
+    '1.0.0',
+  )
+  await expect(
+    approveStagedPackages({ fails: [] }, { only: 'registry' }),
+  ).rejects.toThrow('verified stage ID')
 })

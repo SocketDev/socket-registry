@@ -61,10 +61,16 @@ describe('buildWorkflowDispatchArgs', () => {
       'run',
       'publish-npm.yml',
       '--field',
-      'publish=false',
+      'mode=publish',
       '--field',
-      'dist-tag=latest',
+      'dry-run=true',
     ])
+    expect(
+      buildWorkflowDispatchArgs({ only: 'registry', publish: true }),
+    ).toContain('dry-run=false')
+    expect(() =>
+      buildWorkflowDispatchArgs({ only: 'registry', distTag: 'next' }),
+    ).toThrow('latest')
     expect(() =>
       buildWorkflowDispatchArgs({ only: 'registry,own-keys' }),
     ).toThrow(/separately/u)

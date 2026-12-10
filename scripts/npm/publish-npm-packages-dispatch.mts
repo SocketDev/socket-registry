@@ -70,10 +70,20 @@ export function buildWorkflowDispatchArgs(config: DispatchConfig): string[] {
   if (ref) {
     args.push('--ref', ref)
   }
-  args.push('--field', `publish=${publish ? 'true' : 'false'}`)
-  args.push('--field', `dist-tag=${distTag}`)
-  if (workflow === PUBLISH_WORKFLOW_FILE) {
-    args.push('--field', `only=${only}`)
+  if (workflow === PUBLISH_REGISTRY_WORKFLOW_FILE) {
+    if (distTag !== 'latest') {
+      throw new Error('The stable registry release uses the latest dist-tag.')
+    }
+    args.push('--field', 'mode=publish', '--field', `dry-run=${!publish}`)
+  } else {
+    args.push(
+      '--field',
+      `publish=${publish}`,
+      '--field',
+      `dist-tag=${distTag}`,
+      '--field',
+      `only=${only}`,
+    )
   }
   return args
 }
