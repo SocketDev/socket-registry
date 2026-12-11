@@ -5,6 +5,7 @@ import process from 'node:process'
 
 import { NPM_PACKAGES_PATH, REGISTRY_PKG_PATH } from '../constants/paths.mts'
 import { runCapture } from '../lib/run-command.mts'
+import { packWithReadmeAssetRef } from './pack-readme-assets.mts'
 
 const registry = 'https://registry.npmjs.org/'
 const workflows = ['publish-npm.yml', 'publish-npm-packages.yml'] as const
@@ -127,12 +128,7 @@ export async function uploadNpmPackage(config: {
     // if the OIDC exchange fails.
     const npmUserConfig = path.join(directory, 'npmrc')
     await writeFile(npmUserConfig, '', { mode: 0o600 })
-    const packed = await runCapture(
-      'pnpm',
-      ['pack', '--config.ignore-scripts=true', '--pack-destination', directory],
-      cwd,
-      { captureStderr: true },
-    )
+    const packed = await packWithReadmeAssetRef(cwd, directory)
     if (packed.code !== 0) {
       return {
         code: packed.code,

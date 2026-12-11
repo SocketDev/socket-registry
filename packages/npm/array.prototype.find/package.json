@@ -1,6 +1,6 @@
 {
   "name": "@socketregistry/array.prototype.find",
-  "version": "1.0.10",
+  "version": "1.0.11",
   "description": "Socket.dev optimized package override for array.prototype.find",
   "keywords": [
     "Socket.dev",

@@ -1,6 +1,6 @@
 {
   "name": "@socketregistry/es-to-primitive",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "description": "Socket.dev optimized package override for es-to-primitive",
   "keywords": [
     "Socket.dev",
