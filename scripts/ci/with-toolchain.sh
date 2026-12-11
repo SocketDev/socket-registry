@@ -28,13 +28,16 @@ fi
 test "$(node --version)" = "v$node_version"
 
 pnpm_version="$(node --input-type=commonjs -e '
-  const match = /^pnpm@(\d+\.\d+\.\d+)$/.exec(require("./package.json").packageManager)
-  if (!match) throw new Error("packageManager must pin an exact pnpm version")
-  process.stdout.write(match[1])
+  const { devEngines } = require("./package.json")
+  const pnpm = devEngines.packageManager.find(manager => manager.name === "pnpm")
+  if (!pnpm || !/^\d+\.\d+\.\d+$/.test(pnpm.version)) {
+    throw new Error("devEngines.packageManager must pin an exact pnpm version")
+  }
+  process.stdout.write(pnpm.version)
 ')"
 npm_version=12.2.0
 npm install --global --prefix "$tool_dir" --ignore-scripts "npm@$npm_version" "pnpm@$pnpm_version"
-# The npm package's install-free shim has no shebang. Use the Node launcher.
+# Use the executable Node launcher when install scripts are disabled.
 chmod +x "$tool_dir/lib/node_modules/pnpm/bin/pnpm.mjs"
 ln -sf ../lib/node_modules/pnpm/bin/pnpm.mjs "$tool_dir/bin/pnpm"
 export PATH="$tool_dir/bin:$PATH"

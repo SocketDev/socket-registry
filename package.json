@@ -42,7 +42,7 @@
     "setup": "node scripts/setup.mts",
     "test": "vitest run --config .config/vitest.config.mts",
     "test:fuzz": "node scripts/fuzz.mts",
-    "test:npm": "node scripts/npm/run-vitest-npm.mts",
+    "test:npm": "node scripts/testing/npm.mts",
     "test:npm:floor": "node scripts/npm/floor-node-smoke.mts",
     "type": "tsgo --noEmit -p tsconfig.json",
     "update": "node scripts/update.mts",
@@ -193,6 +193,5 @@
     "puppeteer": false,
     "rolldown": true,
     "ssh2": false
-  },
-  "packageManager": "pnpm@12.12.0"
+  }
 }
