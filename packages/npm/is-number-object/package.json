@@ -1,6 +1,6 @@
 {
   "name": "@socketregistry/is-number-object",
-  "version": "1.0.12",
+  "version": "1.0.13",
   "description": "Socket.dev optimized package override for is-number-object",
   "keywords": [
     "Socket.dev",

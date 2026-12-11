@@ -1,6 +1,6 @@
 {
   "name": "@socketregistry/internal-slot",
-  "version": "1.0.9",
+  "version": "1.0.10",
   "description": "Socket.dev optimized package override for internal-slot",
   "keywords": [
     "Socket.dev",

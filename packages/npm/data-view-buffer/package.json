@@ -1,6 +1,6 @@
 {
   "name": "@socketregistry/data-view-buffer",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "description": "Socket.dev optimized package override for data-view-buffer",
   "keywords": [
     "Socket.dev",

@@ -1,6 +1,6 @@
 {
   "name": "@socketregistry/data-view-byte-offset",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "description": "Socket.dev optimized package override for data-view-byte-offset",
   "keywords": [
     "Socket.dev",

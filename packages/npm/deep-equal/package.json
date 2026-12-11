@@ -1,6 +1,6 @@
 {
   "name": "@socketregistry/deep-equal",
-  "version": "1.0.23",
+  "version": "1.0.24",
   "description": "Socket.dev optimized package override for deep-equal",
   "keywords": [
     "Socket.dev",

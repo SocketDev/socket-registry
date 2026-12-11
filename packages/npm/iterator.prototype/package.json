@@ -1,6 +1,6 @@
 {
   "name": "@socketregistry/iterator.prototype",
-  "version": "1.0.8",
+  "version": "1.0.9",
   "description": "Socket.dev optimized package override for iterator.prototype",
   "keywords": [
     "Socket.dev",

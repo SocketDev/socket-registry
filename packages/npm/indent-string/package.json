@@ -1,6 +1,6 @@
 {
   "name": "@socketregistry/indent-string",
-  "version": "1.0.15",
+  "version": "1.0.16",
   "description": "Socket.dev optimized package override for indent-string",
   "keywords": [
     "Socket.dev",

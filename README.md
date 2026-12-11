@@ -1,11 +1,11 @@
 # @socketregistry
 
 [![Socket Badge](https://badge.socket.dev/npm/package/@socketsecurity/registry)](https://socket.dev/npm/package/@socketsecurity/registry)
-[![CI](https://github.com/SocketDev/socket-registry/actions/workflows/ci.yml/badge.svg)](https://github.com/SocketDev/socket-registry/actions/workflows/ci.yml)
-<picture><img src="https://raw.githubusercontent.com/SocketDev/socket-registry/HEAD/assets/coverage.svg?v=7bc666fd5d56" height="20" alt="Coverage" /></picture>
+[![CI](https://github.com/SocketDev/socket-registry/actions/workflows/ci-gates.yml/badge.svg)](https://github.com/SocketDev/socket-registry/actions/workflows/ci-gates.yml)
+<picture><img src="assets/coverage.svg?v=7bc666fd5d56" height="20" alt="Coverage" /></picture>
 
-[![Follow @SocketSecurity](https://img.shields.io/twitter/follow/SocketSecurity?style=social)](https://twitter.com/SocketSecurity)
-[![Follow @socket.dev on Bluesky](https://img.shields.io/badge/Follow-@socket.dev-1DA1F2?style=social&logo=bluesky)](https://bsky.app/profile/socket.dev)
+[![Follow @SocketSecurity](assets/badge-follow-x.svg)](https://twitter.com/SocketSecurity)
+[![Follow @socket.dev on Bluesky](assets/badge-follow-bluesky.svg)](https://bsky.app/profile/socket.dev)
 
 Optimized package overrides for [Socket Optimize](https://socket.dev/features/optimize).
 

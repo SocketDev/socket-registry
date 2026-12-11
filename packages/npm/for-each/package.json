@@ -1,6 +1,6 @@
 {
   "name": "@socketregistry/for-each",
-  "version": "1.0.9",
+  "version": "1.0.10",
   "description": "Socket.dev optimized package override for for-each",
   "keywords": [
     "Socket.dev",

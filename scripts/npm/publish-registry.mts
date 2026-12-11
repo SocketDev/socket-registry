@@ -1,7 +1,6 @@
 import { createHash } from 'node:crypto'
 import {
   mkdtempSync,
-  readdirSync,
   readFileSync,
   writeFileSync,
   appendFileSync,
@@ -13,6 +12,10 @@ import { gt } from '@socketsecurity/lib-stable/versions/compare'
 import { isMainModule, runMain } from '../lib/cli.mts'
 import { runCapture } from '../lib/run-command.mts'
 import { fetchRegistryReleaseState } from '../release/npm-state.mts'
+import {
+  packWithReadmeAssetRef,
+  withReadmeAssetRef,
+} from './pack-readme-assets.mts'
 import { publishAuthProblem, stagePublishArgs } from './publish-command.mts'
 
 const subject = '@socketsecurity/registry'
@@ -114,6 +117,16 @@ async function verifyTarball(
       throw new Error(`Packed ${file} differs from the release checkout.`)
     }
   }
+  const readme = withReadmeAssetRef(
+    readFileSync('registry/README.md', 'utf8'),
+    `v${manifest.version}`,
+  )
+  if (
+    (await capture('tar', ['-xOzf', tarball, 'package/README.md'])) !==
+    readme.trim()
+  ) {
+    throw new Error('Packed README.md differs from the release README.')
+  }
   return `sha512-${createHash('sha512').update(readFileSync(tarball)).digest('base64')}`
 }
 
@@ -207,15 +220,11 @@ async function main(): Promise<void> {
     const out = mkdtempSync(
       path.join(process.env['RUNNER_TEMP'] || os.tmpdir(), 'registry-pack-'),
     )
-    await capture(
-      'pnpm',
-      ['pack', '--config.ignore-scripts=true', '--pack-destination', out],
-      'registry',
-    )
-    const files = readdirSync(out).filter(file => file.endsWith('.tgz'))
-    if (files.length !== 1)
-      throw new Error('Expected exactly one registry tarball.')
-    const file = path.join(out, files[0]!)
+    const packed = await packWithReadmeAssetRef('registry', out, `v${version}`)
+    if ('error' in packed) {
+      throw new Error(`pnpm pack failed: ${packed.error}`)
+    }
+    const file = packed.tarball
     const integrity = await verifyTarball(file, manifest)
     if (command === 'pack-reserved') {
       await verifyRegistryReservation(
