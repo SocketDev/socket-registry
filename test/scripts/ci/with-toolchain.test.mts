@@ -33,7 +33,14 @@ it.skipIf(process.platform === 'win32')(
       await writeFile(path.join(root, '.node-version'), '24.13.0\n')
       await writeFile(
         path.join(root, 'package.json'),
-        JSON.stringify({ packageManager: 'pnpm@12.12.0' }),
+        JSON.stringify({
+          devEngines: {
+            packageManager: [
+              { name: 'npm', version: '>=12.2.0' },
+              { name: 'pnpm', version: '12.12.0' },
+            ],
+          },
+        }),
       )
       await writeFile(
         path.join(cache, 'node', '24.13.0', 'x64', 'bin', 'node'),
@@ -110,7 +117,11 @@ it.skipIf(process.platform === 'win32')(
       await writeFile(path.join(root, '.node-version'), '24.13.0\n')
       await writeFile(
         path.join(root, 'package.json'),
-        JSON.stringify({ packageManager: 'pnpm@12.12' }),
+        JSON.stringify({
+          devEngines: {
+            packageManager: [{ name: 'pnpm', version: '>=12.12.0' }],
+          },
+        }),
       )
       const result = spawnSync('bash', [source, 'true'], {
         cwd: root,
@@ -124,7 +135,7 @@ it.skipIf(process.platform === 'win32')(
       })
       expect(result.status).not.toBe(0)
       expect(result.stderr).toContain(
-        'packageManager must pin an exact pnpm version',
+        'devEngines.packageManager must pin an exact pnpm version',
       )
     } finally {
       await rm(root, { recursive: true, force: true })

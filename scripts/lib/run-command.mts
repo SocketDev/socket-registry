@@ -2,13 +2,16 @@ import { spawn } from 'node:child_process'
 import path from 'node:path'
 import process from 'node:process'
 
-import type { SpawnOptions } from 'node:child_process'
+import type { ChildProcess, SpawnOptions } from 'node:child_process'
+
+type CommandOptions = Omit<SpawnOptions, 'shell'>
 
 function spawnCommand(
   command: string,
   args: readonly string[],
-  options: SpawnOptions,
+  options: CommandOptions,
 ) {
+  const spawnOptions = { ...options, shell: false }
   if (command === 'pnpm') {
     const launcher = process.env.npm_execpath
     if (
@@ -16,42 +19,35 @@ function spawnCommand(
       /^pnpm(?:\.(?:c?js|mjs|exe))?$/i.test(path.basename(launcher))
     ) {
       if (/\.[cm]?js$/i.test(launcher)) {
-        return spawn(process.execPath, [launcher, ...args], options)
+        return spawn(process.execPath, [launcher, ...args], spawnOptions)
       }
-      return spawn(launcher, args, options)
-    }
-    // The npm-installed pnpm stub has no shebang. Pass the command and its
-    // arguments as shell parameters so the shell can run the stub.
-    if (process.platform !== 'win32') {
-      return spawn(
-        '/bin/sh',
-        ['-c', 'exec "$@"', 'sh', command, ...args],
-        options,
-      )
+      return spawn(launcher, args, spawnOptions)
     }
   }
-  return spawn(command, args, options)
+  return spawn(command, args, spawnOptions)
 }
 
-export function runCommand(
-  command: string,
-  args: readonly string[],
-  options: SpawnOptions = {},
-): Promise<number> {
+function waitForExit(child: ChildProcess): Promise<number> {
   return new Promise((resolve, reject) => {
-    const child = spawnCommand(command, args, {
-      stdio: 'inherit',
-      ...options,
-    })
     child.once('error', reject)
     child.once('close', code => resolve(code ?? 1))
   })
 }
 
+export async function runCommand(
+  command: string,
+  args: readonly string[],
+  options: CommandOptions = {},
+): Promise<number> {
+  return waitForExit(
+    spawnCommand(command, args, { stdio: 'inherit', ...options }),
+  )
+}
+
 interface CommandSpec {
   args?: readonly string[] | undefined
   command: string
-  options?: SpawnOptions | undefined
+  options?: CommandOptions | undefined
 }
 
 export async function runSequence(
@@ -91,9 +87,6 @@ export async function runCapture(
   child.stderr?.setEncoding('utf8').on('data', chunk => {
     stderr += chunk
   })
-  const code = await new Promise<number>((resolve, reject) => {
-    child.once('error', reject)
-    child.once('close', status => resolve(status ?? 1))
-  })
+  const code = await waitForExit(child)
   return { code, stderr, stdout }
 }
