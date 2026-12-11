@@ -1,6 +1,6 @@
 {
   "name": "@socketregistry/is-string",
-  "version": "1.0.13",
+  "version": "1.0.14",
   "description": "Socket.dev optimized package override for is-string",
   "keywords": [
     "Socket.dev",

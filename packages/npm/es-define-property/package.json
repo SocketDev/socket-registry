@@ -1,6 +1,6 @@
 {
   "name": "@socketregistry/es-define-property",
-  "version": "1.0.8",
+  "version": "1.0.9",
   "description": "Socket.dev optimized package override for es-define-property",
   "keywords": [
     "Socket.dev",

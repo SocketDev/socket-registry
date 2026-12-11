@@ -1,6 +1,6 @@
 {
   "name": "@socketregistry/is-async-function",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "description": "Socket.dev optimized package override for is-async-function",
   "keywords": [
     "Socket.dev",
