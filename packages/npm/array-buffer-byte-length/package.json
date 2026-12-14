@@ -1,6 +1,6 @@
 {
   "name": "@socketregistry/array-buffer-byte-length",
-  "version": "1.0.8",
+  "version": "1.0.9",
   "description": "Socket.dev optimized package override for array-buffer-byte-length",
   "keywords": [
     "Socket.dev",

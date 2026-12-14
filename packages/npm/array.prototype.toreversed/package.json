@@ -1,6 +1,6 @@
 {
   "name": "@socketregistry/array.prototype.toreversed",
-  "version": "1.0.11",
+  "version": "1.0.12",
   "description": "Socket.dev optimized package override for array.prototype.toreversed",
   "keywords": [
     "Socket.dev",

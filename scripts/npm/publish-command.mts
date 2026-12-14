@@ -1,10 +1,11 @@
-import { mkdtemp, readFile, readdir, rm, writeFile } from 'node:fs/promises'
+import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
 import os from 'node:os'
 import path from 'node:path'
 import process from 'node:process'
 
 import { NPM_PACKAGES_PATH, REGISTRY_PKG_PATH } from '../constants/paths.mts'
 import { runCapture } from '../lib/run-command.mts'
+import { packWithReadmeAssetRef } from './pack-readme-assets.mts'
 
 const registry = 'https://registry.npmjs.org/'
 const workflows = ['publish-npm.yml', 'publish-npm-packages.yml'] as const
@@ -127,27 +128,11 @@ export async function uploadNpmPackage(config: {
     // if the OIDC exchange fails.
     const npmUserConfig = path.join(directory, 'npmrc')
     await writeFile(npmUserConfig, '', { mode: 0o600 })
-    const packed = await runCapture(
-      'pnpm',
-      ['pack', '--config.ignore-scripts=true', '--pack-destination', directory],
-      cwd,
-      { captureStderr: true },
-    )
-    if (packed.code !== 0) {
+    const packed = await packWithReadmeAssetRef(cwd, directory)
+    if ('error' in packed) {
       return {
         code: packed.code,
-        output: packed.stdout + packed.stderr,
-        postureOk: true,
-        ran: false,
-      }
-    }
-    const tarballs = (await readdir(directory)).filter(file =>
-      file.endsWith('.tgz'),
-    )
-    if (tarballs.length !== 1) {
-      return {
-        code: 1,
-        output: 'Expected exactly one packed npm tarball.',
+        output: packed.error,
         postureOk: true,
         ran: false,
       }
@@ -155,11 +140,7 @@ export async function uploadNpmPackage(config: {
     const staged = await runCapture(
       'pnpm',
       [
-        ...stagePublishArgs(
-          path.join(directory, tarballs[0]!),
-          tag,
-          provenance,
-        ),
+        ...stagePublishArgs(packed.tarball, tag, provenance),
         '--npmrc-auth-file',
         npmUserConfig,
       ],

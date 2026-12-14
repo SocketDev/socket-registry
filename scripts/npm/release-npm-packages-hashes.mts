@@ -21,6 +21,7 @@ import { extractPackage } from '@socketsecurity/lib-stable/packages/tarball'
 import { minimatch } from 'minimatch'
 
 import { PACKAGE_JSON } from '../constants/paths.mts'
+import { withReadmeAssetRef } from './pack-readme-assets.mts'
 
 const EXTRACT_PACKAGE_TMP_PREFIX = 'release-npm-'
 
@@ -110,6 +111,14 @@ export function isNpmAutoIncluded(fileName: string): boolean {
   return upperName.startsWith('LICENSE') || upperName.startsWith('README')
 }
 
+function hashPackageFile(content: string, relativePath: string): string {
+  return sha256Hex(
+    relativePath.toLowerCase() === 'readme.md'
+      ? withReadmeAssetRef(content, 'HEAD')
+      : content,
+  )
+}
+
 export async function getLocalPackageFileHashes(
   packagePath: string,
 ): Promise<Record<string, string>> {
@@ -147,7 +156,7 @@ export async function getLocalPackageFileHashes(
         return minimatch(relativePath, pattern)
       })
       return isRootAutoIncluded || matchesPattern
-        ? sha256Hex(await readFileUtf8(fullPath))
+        ? hashPackageFile(await readFileUtf8(fullPath), relativePath)
         : undefined
     },
   )
@@ -167,14 +176,14 @@ export async function getRemotePackageFileHashes(
       fileHashes = await collectFileHashes(
         tmpDir,
         () => true,
-        async fullPath => {
+        async (fullPath, relativePath) => {
           const content = await readFileUtf8(fullPath)
           // For package.json, hash only relevant fields (not version).
           return path.basename(fullPath) === PACKAGE_JSON
             ? hashRelevantPackageJson(
                 parsePackageJsonContent(content, fullPath),
               )
-            : sha256Hex(content)
+            : hashPackageFile(content, relativePath)
         },
       )
     },

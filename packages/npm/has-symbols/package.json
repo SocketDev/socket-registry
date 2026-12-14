@@ -1,6 +1,6 @@
 {
   "name": "@socketregistry/has-symbols",
-  "version": "1.0.8",
+  "version": "1.0.9",
   "description": "Socket.dev optimized package override for has-symbols",
   "keywords": [
     "Socket.dev",

@@ -1,6 +1,6 @@
 {
   "name": "@socketregistry/abab",
-  "version": "1.0.10",
+  "version": "1.0.11",
   "description": "Socket.dev optimized package override for abab",
   "keywords": [
     "Socket.dev",
