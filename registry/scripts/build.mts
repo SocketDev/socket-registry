@@ -3,12 +3,10 @@
  *   declarations.
  */
 
-import { existsSync, statSync } from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 import { rolldown, watch } from 'rolldown'
-import fg from 'fast-glob'
 
 import type { InputOptions, OutputOptions } from 'rolldown'
 
@@ -20,7 +18,7 @@ import { printHeader } from '@socketsecurity/lib-stable/stdio/header'
 import { buildConfig } from '../.config/rolldown.config.mts'
 import { normalizeRegistryDeclarations } from './declarations.mts'
 import { parseArgs } from 'node:util'
-import { isMainModule } from '../../scripts/lib/cli.mts'
+import { isMainModule, runMain } from '../../scripts/lib/cli.mts'
 import { runSequence } from '../../scripts/lib/run-command.mts'
 import process from 'node:process'
 
@@ -58,7 +56,7 @@ export async function buildSource(options: BuildOptions = {}) {
   if (!skipClean) {
     const exitCode = await runSequence([
       {
-        args: ['exec', 'del-cli', 'dist', '**/*.tsbuildinfo', '--', '--quiet'],
+        args: ['exec', 'del-cli', 'dist', '**/*.tsbuildinfo'],
         command: 'pnpm',
         options: buildProcessOptions(),
       },
@@ -114,7 +112,7 @@ export async function buildTypes(options: BuildOptions = {}) {
 
   if (!skipClean) {
     commands.push({
-      args: ['exec', 'del-cli', '**/*.tsbuildinfo', '--', '--quiet'],
+      args: ['exec', 'del-cli', '**/*.tsbuildinfo'],
       command: 'pnpm',
       options: buildProcessOptions(),
     })
@@ -141,62 +139,7 @@ export async function buildTypes(options: BuildOptions = {}) {
 }
 
 /**
- * Check if build is needed by comparing source and output timestamps.
- */
-export function isBuildNeeded() {
-  const distPath = path.join(rootPath, 'dist')
-  const srcPath = path.join(rootPath, 'src')
-
-  if (!existsSync(distPath)) {
-    return true
-  }
-
-  // Use fast-glob to find source files.
-  const sourceFiles = fg.sync('**/*.{ts,mts,cts}', {
-    cwd: srcPath,
-    absolute: true,
-    ignore: ['**/*.d.ts'],
-  })
-
-  if (!sourceFiles.length) {
-    return false
-  }
-
-  // Find newest source file timestamp.
-  let newestSource = 0
-  for (let i = 0, { length } = sourceFiles; i < length; i += 1) {
-    const file = sourceFiles[i]!
-    const stat = statSync(file)
-    if (stat.mtimeMs > newestSource) {
-      newestSource = stat.mtimeMs
-    }
-  }
-
-  // Find oldest output file timestamp.
-  const outputFiles = fg.sync('**/*.js', {
-    cwd: distPath,
-    absolute: true,
-  })
-
-  if (!outputFiles.length) {
-    return true
-  }
-
-  let oldestOutput = Number.POSITIVE_INFINITY
-  for (let i = 0, { length } = outputFiles; i < length; i += 1) {
-    const file = outputFiles[i]!
-    const stat = statSync(file)
-    if (stat.mtimeMs < oldestOutput) {
-      oldestOutput = stat.mtimeMs
-    }
-  }
-
-  // Build needed if any source is newer than oldest output.
-  return newestSource > oldestOutput
-}
-
-/**
- * Watch mode for development with incremental builds (68% faster rebuilds).
+ * Watch source changes with Rolldown.
  */
 export async function watchBuild(options: BuildOptions = {}): Promise<number> {
   const { quiet = false } = options
@@ -245,35 +188,22 @@ export async function watchBuild(options: BuildOptions = {}): Promise<number> {
 }
 
 interface BuildSelection {
-  needed: boolean
   src: boolean
   types: boolean
   watch: boolean
 }
 
-async function runFullBuild(options: BuildOptions & { needed: boolean }) {
-  const { quiet, verbose, analyze, needed } = {
-    __proto__: null,
-    ...options,
-  } as typeof options
+async function runFullBuild(options: BuildOptions) {
+  const { quiet } = options
   let exitCode = 0
   if (!quiet) {
     printHeader('Building Package')
   }
 
-  // Check if build is needed when --needed flag is used.
-  const buildNeeded = !needed || isBuildNeeded()
-  if (!buildNeeded) {
-    if (!quiet) {
-      logger.info('Build artifacts exist, skipping build')
-    }
-    return { __proto__: null, exitCode: 0, finished: false }
-  }
-
   // Clean dist directory.
   exitCode = await runSequence([
     {
-      args: ['exec', 'del-cli', 'dist', '**/*.tsbuildinfo', '--', '--quiet'],
+      args: ['exec', 'del-cli', 'dist', '**/*.tsbuildinfo'],
       command: 'pnpm',
       options: buildProcessOptions(),
     },
@@ -282,7 +212,7 @@ async function runFullBuild(options: BuildOptions & { needed: boolean }) {
     if (!quiet) {
       logger.error('Clean failed')
     }
-    return { __proto__: null, exitCode, finished: false }
+    return exitCode
   }
 
   if (!quiet) {
@@ -293,23 +223,18 @@ async function runFullBuild(options: BuildOptions & { needed: boolean }) {
   const { 0: srcResult, 1: typesExitCode } = await Promise.all([
     buildSource({
       quiet,
-      verbose,
       skipClean: true,
-      analyze,
     }),
-    buildTypes({ quiet, verbose, skipClean: true }),
+    buildTypes({ quiet, skipClean: true }),
   ])
 
   // Check if any of the parallel builds failed.
   exitCode = srcResult.exitCode !== 0 ? srcResult.exitCode : typesExitCode
-  return { __proto__: null, exitCode, finished: true }
+  return exitCode
 }
 
 async function runBuildMode(values: BuildSelection, options: BuildOptions) {
-  const { quiet, verbose, analyze } = {
-    __proto__: null,
-    ...options,
-  } as typeof options
+  const { quiet } = options
   let exitCode = 0
 
   // Handle watch mode.
@@ -317,14 +242,14 @@ async function runBuildMode(values: BuildSelection, options: BuildOptions) {
     if (!quiet) {
       printHeader('Build Runner (Watch Mode)')
     }
-    exitCode = await watchBuild({ quiet, verbose })
+    exitCode = await watchBuild({ quiet })
   }
   // Build types only.
   else if (values['types'] && !values['src']) {
     if (!quiet) {
       printHeader('Building TypeScript Declarations')
     }
-    exitCode = await buildTypes({ quiet, verbose })
+    exitCode = await buildTypes({ quiet })
     if (exitCode === 0 && !quiet) {
       logger.log('Type declarations built')
     }
@@ -336,8 +261,6 @@ async function runBuildMode(values: BuildSelection, options: BuildOptions) {
     }
     const { buildTime, exitCode: srcExitCode } = await buildSource({
       quiet,
-      verbose,
-      analyze,
     })
     exitCode = srcExitCode
     if (exitCode === 0 && !quiet) {
@@ -346,21 +269,18 @@ async function runBuildMode(values: BuildSelection, options: BuildOptions) {
   }
   // Build everything (default).
   else {
-    return await runFullBuild({ ...options, needed: values.needed })
+    return await runFullBuild(options)
   }
 
-  return { __proto__: null, exitCode, finished: true }
+  return exitCode
 }
 
 async function main() {
   try {
     // Parse arguments.
     const { values } = parseArgs({
+      args: process.argv.slice(2).filter(arg => arg !== '--json'),
       options: {
-        help: {
-          type: 'boolean',
-          default: false,
-        },
         src: {
           type: 'boolean',
           default: false,
@@ -373,91 +293,24 @@ async function main() {
           type: 'boolean',
           default: false,
         },
-        needed: {
-          type: 'boolean',
-          default: false,
-        },
-        analyze: {
-          type: 'boolean',
-          default: false,
-        },
         silent: {
           type: 'boolean',
           default: false,
         },
         quiet: {
           type: 'boolean',
-          default: false,
-        },
-        verbose: {
-          type: 'boolean',
+          short: 'q',
           default: false,
         },
       },
       allowPositionals: false,
-      strict: false,
     })
 
-    // Show help if requested.
-    if (values['help']) {
-      logger.log('Build Runner')
-      logger.log('')
-      logger.log('Usage: pnpm build [options]')
-      logger.log('')
-      logger.log('Options:')
-      logger.log('  --help       Show this help message')
-      logger.log('  --src        Build source code only')
-      logger.log('  --types      Build TypeScript declarations only')
-      logger.log(
-        '  --watch      Watch mode with incremental builds (68% faster rebuilds)',
-      )
-      logger.log('  --needed     Only build if dist files are missing')
-      logger.log('  --analyze    Show bundle size analysis')
-      logger.log('  --quiet, --silent  Suppress progress messages')
-      logger.log('  --verbose    Show detailed build output')
-      logger.log('')
-      logger.log('Examples:')
-      logger.log('  pnpm build              # Full build (source + types)')
-      logger.log('  pnpm build --src        # Build source only')
-      logger.log('  pnpm build --types      # Build types only')
-      logger.log(
-        '  pnpm build --watch      # Watch mode with incremental builds',
-      )
-      logger.log('  pnpm build --analyze    # Build with size analysis')
-      logger.log('')
-      logger.log(
-        'Note: Watch mode uses esbuild context API for 68% faster rebuilds',
-      )
-      process.exitCode = 0
-      return
-    }
-
-    const quiet = Boolean(values.quiet || values.silent || values['q'])
-    const verbose = Boolean(values['verbose'])
-    const analyze = Boolean(values['analyze'])
-
-    // Check if build is needed.
-    if (values['needed'] && !isBuildNeeded()) {
-      if (!quiet) {
-        logger.info('Build artifacts exist, skipping build')
-      }
-      process.exitCode = 0
-      return
-    }
-
-    const { exitCode, finished } = await runBuildMode(
-      {
-        needed: Boolean(values['needed']),
-        src: Boolean(values['src']),
-        types: Boolean(values['types']),
-        watch: Boolean(values['watch']),
-      },
-      { quiet, verbose, analyze },
+    const quiet = Boolean(values.quiet || values.silent)
+    const exitCode = await runBuildMode(
+      { src: values.src, types: values.types, watch: values.watch },
+      { quiet },
     )
-    if (!finished) {
-      process.exitCode = exitCode
-      return
-    }
 
     // Print final status and footer.
     if (!quiet) {
@@ -479,5 +332,8 @@ async function main() {
 }
 
 if (isMainModule(import.meta.url)) {
-  void main()
+  runMain(main, {
+    describe: 'builds the registry bundles and declarations',
+    help: 'Usage: pnpm build [--src] [--types] [--watch] [--quiet]',
+  })
 }

@@ -15,15 +15,14 @@ import { ROOT_PATH } from './constants/paths.mts'
 
 const logger = getDefaultLogger()
 
-// Parse all flags from command line to pass through.
-const args = process.argv.slice(2)
-const quiet = args.some(arg => ['--quiet', '--silent', '-q'].includes(arg))
-
 export async function runRegistryBuild(buildFlags: string[]): Promise<number> {
-  const buildArgs = ['--filter', '@socketsecurity/registry', 'run', 'build']
-  if (buildFlags.length > 0) {
-    buildArgs.push('--', ...buildFlags)
-  }
+  const buildArgs = [
+    '--filter',
+    '@socketsecurity/registry',
+    'run',
+    'build',
+    ...buildFlags,
+  ]
   return await runCommand('pnpm', buildArgs, {
     cwd: ROOT_PATH,
     env: {
@@ -35,6 +34,8 @@ export async function runRegistryBuild(buildFlags: string[]): Promise<number> {
 }
 
 async function main(): Promise<void> {
+  const args = process.argv.slice(2)
+  const quiet = args.some(arg => ['--quiet', '--silent', '-q'].includes(arg))
   const exitCode = await runRegistryBuild(args)
 
   if (exitCode !== 0) {
@@ -61,7 +62,7 @@ if (isMainModule(import.meta.url)) {
     {
       json: 'result',
       describe: 'builds the registry package',
-      help: 'Usage: pnpm build [--src] [--types] [--watch] [--needed] [--quiet]',
+      help: 'Usage: pnpm build [--src] [--types] [--watch] [--quiet]',
     },
   )
 }

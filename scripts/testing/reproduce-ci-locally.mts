@@ -22,29 +22,25 @@ import { ROOT_PATH } from '../constants/paths.mts'
 const logger = getDefaultLogger()
 const { spawn } = spawnModule
 
-const { values: cliArgs } = parseArgs({
-  options: {
-    package: {
-      type: 'string',
-      multiple: true,
-    },
-    'skip-build': {
-      type: 'boolean',
-      default: false,
-    },
-    'skip-install': {
-      type: 'boolean',
-      default: false,
-    },
-    'keep-temp': {
-      type: 'boolean',
-      default: false,
-    },
-    verbose: {
-      type: 'boolean',
-      default: false,
-    },
+const options = {
+  package: {
+    type: 'string',
+    multiple: true,
   },
+  'keep-temp': {
+    type: 'boolean',
+    default: false,
+  },
+  verbose: {
+    type: 'boolean',
+    default: false,
+  },
+} as const
+
+const { positionals, values: cliArgs } = parseArgs({
+  args: process.argv.slice(2).filter(arg => arg !== '--json'),
+  options,
+  configuration: { 'camel-case-expansion': false },
   strict: false,
 })
 
@@ -67,13 +63,13 @@ export async function createTestEnvironment() {
   await fs.cp(ROOT_PATH, tempDir, {
     recursive: true,
     filter: source => {
-      const relativePath = path.relative(ROOT_PATH, source)
-      // Exclude directories that should be reinstalled or regenerated in CI.
+      const name = path.basename(source)
       return !(
-        relativePath.includes('node_modules') ||
-        relativePath.includes('.tmp-') ||
-        relativePath.includes('coverage') ||
-        relativePath.startsWith('.git')
+        name === '.git' ||
+        name === 'node_modules' ||
+        name === 'coverage' ||
+        name.startsWith('.tmp-') ||
+        path.relative(ROOT_PATH, source) === path.join('registry', 'dist')
       )
     },
   })
@@ -277,6 +273,13 @@ async function runEnvironmentChecks(tempDir: string): Promise<boolean> {
  * Main reproduction flow.
  */
 async function main(): Promise<void> {
+  const unknownOption = Object.keys(cliArgs).find(
+    key => !Object.hasOwn(options, key),
+  )
+  if (unknownOption || positionals.length) {
+    const unexpected = unknownOption ? `--${unknownOption}` : positionals[0]
+    throw new Error(`Unexpected argument: ${unexpected}`)
+  }
   logger.info('=== Reproducing CI Environment Locally ===')
   logger.error('')
 
@@ -291,20 +294,11 @@ async function main(): Promise<void> {
   try {
     tempDir = await createTestEnvironment()
 
-    if (!cliArgs['skipInstall']) {
-      const installSuccess = await runInstall(tempDir)
-      if (!installSuccess) {
-        success = false
-        throw new Error('Installation failed')
-      }
+    if (!(await runInstall(tempDir))) {
+      throw new Error('Installation failed')
     }
-
-    if (!cliArgs['skipBuild']) {
-      const buildSuccess = await runBuild(tempDir)
-      if (!buildSuccess) {
-        success = false
-        throw new Error('Build failed')
-      }
+    if (!(await runBuild(tempDir))) {
+      throw new Error('Build failed')
     }
 
     success = await runEnvironmentChecks(tempDir)
@@ -328,12 +322,12 @@ async function main(): Promise<void> {
     }
     process.exitCode = 1
   } finally {
-    if (tempDir && !cliArgs['keepTemp']) {
+    if (tempDir && !cliArgs['keep-temp']) {
       logger.error('')
       logger.info(`Cleaning up temporary directory: ${tempDir}`)
       // Force delete temp directory outside CWD.
       await del(tempDir, { force: true })
-    } else if (tempDir && cliArgs['keepTemp']) {
+    } else if (tempDir && cliArgs['keep-temp']) {
       logger.error('')
       logger.info(`Temporary directory preserved: ${tempDir}`)
     }
@@ -354,7 +348,7 @@ if (isMainModule(import.meta.url)) {
     {
       json: 'result',
       describe: 'reproduces registry CI in a temporary checkout',
-      help: 'Usage: pnpm validate-ci [options]\n--package <name>  Select packages\n--skip-build  Skip the build\n--skip-install  Skip installation\n--keep-temp  Keep the temporary checkout\n--verbose  Show detailed results',
+      help: 'Usage: pnpm validate-ci [options]\n--package <name>  Select packages\n--keep-temp  Keep the temporary checkout\n--verbose  Show detailed results',
     },
   )
 }

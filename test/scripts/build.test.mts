@@ -29,7 +29,6 @@ it('builds the selected workspace without refreshing the externally managed pack
       '@socketsecurity/registry',
       'run',
       'build',
-      '--',
       '--types',
       '--quiet',
     ],
