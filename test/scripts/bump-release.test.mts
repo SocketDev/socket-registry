@@ -6,6 +6,7 @@ import {
   resolveBumpVersion,
   writeBumpChanges,
 } from '../../scripts/bump-release.mts'
+import { parseChangelogCommit } from '../../scripts/release/changelog/commits.mts'
 
 const { write, capture } = vi.hoisted(() => ({
   __proto__: null,
@@ -81,7 +82,47 @@ it('requires user-visible release notes and permits a supplied entry', () => {
       ...context,
       emptyChangelogEntry: 'Fix example behavior',
     })?.section,
-  ).toContain('Fix example behavior')
+  ).toBe('## 1.1.0 - 2026-01-01\n\n- Fix example behavior')
+})
+
+it('lists fixes, features, and docs without internal work', () => {
+  const commits = [
+    'docs(registry): explain entry lookup',
+    'feat(registry): find entries by name',
+    'ci: lock release tools',
+    'fix(ci): scope workflow permissions',
+    'fix(lint): repair the lint config',
+    'test: expand coverage',
+    'perf: speed up package lookup',
+    'revert: restore a tool option',
+    'perf(ci): speed up workflow lint',
+    'revert(workflows): restore the old job',
+    'revert: "ci: lock release tools"',
+    'revert: revert "perf(ci): cache workflow tools"',
+    'fix(registry): handle missing entries',
+    'refactor(registry)!: remove the old field',
+  ].map(subject => parseChangelogCommit('abc123', subject, '')!)
+  expect(
+    composeBumpSection({
+      nextVersion: '1.1.0',
+      date: '2026-01-01',
+      repositoryUrl: undefined,
+      existingChangelog: '',
+      commits,
+      emptyChangelogEntry: undefined,
+    })?.section,
+  ).toBe(
+    [
+      '## 1.1.0 - 2026-01-01',
+      '',
+      '- fix(registry): handle missing entries',
+      '- feat(registry): find entries by name',
+      '- perf: speed up package lookup',
+      '- revert: restore a tool option',
+      '- docs(registry): explain entry lookup',
+      '- refactor(registry)!: remove the old field',
+    ].join('\n'),
+  )
 })
 
 it('writes both manifests and changelog without Git in write-only mode', async () => {
