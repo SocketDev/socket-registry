@@ -2,13 +2,8 @@
  * Compose a release section or promote the entries under Unreleased.
  */
 import { hasListItem } from './markdown.mts'
-import {
-  renderBullet,
-  renderSectionMap,
-  TYPE_TO_SECTION,
-  unreleasedRange,
-} from './render.mts'
-import { changelogInternalScope, isChangelogDevScope } from './scopes.mts'
+import { renderBullet, unreleasedRange } from './render.mts'
+import { isChangelogDevScope } from './scopes.mts'
 import { isPrereleaseVersion } from './commits.mts'
 import type { ConventionalCommit } from './commits.mts'
 
@@ -37,6 +32,8 @@ export function changelogHeading(
     : `## ${version} - ${date}`
 }
 
+const RELEASE_NOTE_TYPES = ['fix', 'feat', 'perf', 'revert', 'docs']
+
 export function composeChangelogSectionFromCommits(config: {
   commits: readonly ConventionalCommit[]
   date: string
@@ -61,22 +58,36 @@ export function composeChangelogSectionFromCommits(config: {
     version: string
   }
   const heading = headingOverride ?? changelogHeading(version, date, repoUrl)
-  const bySection = new Map<string, string[]>()
+  const notes: { rank: number; text: string }[] = []
   for (let i = 0, { length } = commits; i < length; i += 1) {
     const commit = commits[i]!
-    const rawSection =
-      TYPE_TO_SECTION[commit.type] ?? (commit.breaking ? 'Changed' : undefined)
-    if (!rawSection) {
+    if (
+      commit.type === 'ci' ||
+      /^(?:ci|github-actions|workflows?)$/iu.test(commit.scope ?? '') ||
+      (commit.type === 'revert' &&
+        /^(?:revert\s+)?["\x27]?(?:ci(?:\([^)]*\))?|[a-z]+\((?:ci|github-actions|workflows?)\))!?\s*:/iu.test(
+          commit.description,
+        )) ||
+      commit.scope === 'release' ||
+      commit.scope === 'wheelhouse' ||
+      (!commit.breaking && isChangelogDevScope(commit.scope))
+    ) {
       continue
     }
-    const section = isChangelogDevScope(commit.scope)
-      ? changelogInternalScope
-      : rawSection
-    const bullets = bySection.get(section) ?? []
-    bullets.push(renderBullet(commit))
-    bySection.set(section, bullets)
+    const rank = RELEASE_NOTE_TYPES.indexOf(commit.type)
+    if (rank === -1 && !commit.breaking) {
+      continue
+    }
+    notes.push({
+      rank: rank === -1 ? RELEASE_NOTE_TYPES.length : rank,
+      text: renderBullet(commit),
+    })
   }
-  return renderSectionMap(heading, bySection)
+  if (!notes.length) {
+    return heading
+  }
+  notes.sort((a, b) => a.rank - b.rank)
+  return [heading, '', ...notes.map(note => note.text)].join('\n')
 }
 
 export const UNRELEASED_HEADING = '## [Unreleased]'
@@ -86,7 +97,7 @@ export function changelogSectionHasEntries(section: string): boolean {
 }
 
 export function withChangelogEntry(section: string, bullet: string): string {
-  return `${section}\n\n### Changed\n\n- ${bullet}`
+  return `${section}\n\n- ${bullet}`
 }
 
 export function promoteChangelogUnreleasedSection(
