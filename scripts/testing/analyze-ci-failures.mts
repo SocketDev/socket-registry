@@ -405,8 +405,8 @@ export function generateRecommendations(
         details: f.details,
       })),
       actions: [
-        `Run: node scripts/validate-package-tests.mjs --package ${packageName} --verbose`,
-        `Reproduce: node scripts/reproduce-ci-locally.mjs --package ${packageName}`,
+        `Run: pnpm run validate-packages --package ${packageName} --verbose`,
+        `Reproduce: pnpm run validate-ci --package ${packageName}`,
       ],
     })
   }
