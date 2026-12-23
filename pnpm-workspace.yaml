@@ -130,7 +130,6 @@ catalog:
   # published: 2026-05-07 (26 days, past 7-day soak)
   'comptime': 0.1.0
   'rolldown-plugin-dts': 0.28.6
-  'svgo': 4.1.0
   'vite': 8.3.8
   'vitiate': 0.3.1
   '@vitiate/core': 0.3.1
@@ -436,7 +435,6 @@ overrides:
   'brace-expansion@>=4': '5.0.12'
   'chalk@>=5': '5.6.2'
   'cross-spawn@>=7.0.0 <7.1.2': '7.1.2'
-  'css-select@6.0.0>css-what': '8.1.0'
   'es-define-property': 'npm:@socketregistry/es-define-property@1.0.7'
   'es-set-tostringtag': 'npm:@socketregistry/es-set-tostringtag@1.0.10'
   'function-bind': 'npm:@socketregistry/function-bind@1.0.7'
@@ -445,6 +443,7 @@ overrides:
   'has-symbols': 'npm:@socketregistry/has-symbols@1.0.7'
   'has-tostringtag': 'npm:@socketregistry/has-tostringtag@1.0.7'
   'hasown': 'npm:@socketregistry/hasown@1.0.7'
+  'http-cache-semantics@>=4.0.0 <4.3.0': '4.3.0'
   'iconv-lite': '0.7.3'
   'ip-address@>=10.0.0 <10.7.6': '10.7.6'
   'isexe@>=3': '4.0.0'
@@ -466,7 +465,6 @@ overrides:
   'smol-toml@>=1.0.0 <1.9.0': '1.9.1'
   'ssri@>=12': '13.0.1'
   'string-width@>=5': '8.3.0'
-  'svgo@4.1.0>css-what': '8.1.0'
   'tar': 'catalog:'
   'tinyexec': '1.3.1'
   'typebox': 'catalog:'
@@ -497,26 +495,12 @@ overrides:
   # Collapse unscoped to color-convert 2.0.1 (already present via
   # ansi-styles -> wrap-ansi -> cliui -> yargs).
   'color-convert': '2.0.1'
-  # Dedup: commander 8 (katex's cli.js, via micromark-extension-math ->
-  # markdownlint) vs 11 (svgo). katex's cli.js only uses `.version()`,
-  # `.option()`, `.parse()`, `.opts()` — stable across commander 8-11.
-  # Verified: program.parse(['-i','in.tex']).opts() returns {input:'in.tex'}
-  # under commander@11.1.0. Collapse unscoped to 11.1.0.
+  # KaTeX's CLI uses APIs that are stable from commander 8 to 11.
   'commander': '11.1.0'
   # Dedup compat shim: content-type 1 (body-parser direct) vs 2 (via type-is,
   # also a body-parser dep). See the patchedDependencies comment for the API
   # break + the shim that restores it.
   'content-type': '2.1.0'
-  # Dedup: css-tree 2.2.1 (csso, pinned ~2.2.0, via svgo) vs 3.2.1 (svgo
-  # direct). css-tree 3's changelog lists deep AST-shape breaks (Block/Ratio/
-  # MediaFeature node shape, List.getSize()->size), but none touch the
-  # surface csso actually exercises: functionally verified csso.minify()
-  # (restructure on/off, !important merging, shorthand collapse, @supports,
-  # @font-face/unicode-range, duplicate url() backgrounds) and a full
-  # svgo.optimize() pass (preset-default, inlineStyles + minifyStyles) both
-  # forced onto css-tree@3.2.1 and produced correct output. Collapse unscoped
-  # to 3.2.1.
-  'css-tree': '3.2.1'
   'is-interactive': 'npm:@socketregistry/is-interactive@1.0.6'
   'is-unicode-supported': 'npm:@socketregistry/is-unicode-supported@1.0.5'
   'json-stable-stringify': 'npm:@socketregistry/json-stable-stringify@1.0.14'
