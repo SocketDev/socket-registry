@@ -68,7 +68,6 @@
     "@socketsecurity/lib": "catalog:",
     "@socketsecurity/lib-stable": "catalog:",
     "@socketsecurity/sdk": "catalog:",
-    "@socketsecurity/sdk-stable": "catalog:",
     "@types/fs-extra": "catalog:",
     "@types/mdast": "catalog:",
     "@types/node": "catalog:",

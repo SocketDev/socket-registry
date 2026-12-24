@@ -53,7 +53,7 @@ const allowedMaintainers = new Set([
 const coreSocketPackages = [
   '@socketsecurity/cli',
   '@socketsecurity/registry-stable',
-  '@socketsecurity/sdk-stable',
+  '@socketsecurity/sdk',
   'sfw',
   'socket',
 ]
